@@ -216,14 +216,13 @@ select,input[type=text],input:not([type]){min-height:44px;width:100%;padding:6px
 <div class="kgrid">
 <div class="kin opis">
  <div class="incard">
- <div class="inhead"><label for="opis">Nový prípad</label><button type="button" class="opodb" id="op-odb" title="Zmeniť odbornosť"></button></div>
+ <div class="inhead"><label for="opis">Opis prípadu</label><button type="button" class="btn2 opnew" id="op-new" data-opnew="1" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nový prípad</button></div>
  <textarea id="opis" autocomplete="off" spellcheck="true" aria-describedby="op-hint" placeholder="Napíšte alebo nadiktujte, čo ste pacientovi urobili, napr. kontrola, odber krvi, EKG, recept"></textarea>
  <div class="opact">
   <button type="button" class="btn2 opmic" id="op-mic" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>Diktovať</button>
   <button type="button" class="btn opgo" id="op-go" disabled>Navrhnúť kódy<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
  </div>
  <p class="hint" id="op-hint" role="status">Píšte, alebo ťuknite na Diktovať a hovorte. Keď skončíte, ťuknite na Navrhnúť kódy. Nepíšte meno ani rodné číslo pacienta.</p>
- <button type="button" class="lnk opclr" id="op-clr" hidden>Vymazať a začať nový prípad</button>
  <div class="exr" id="exr"></div>
  <div class="two">
   <div><label for="dg2">Diagnóza (MKCH-10)</label><input id="dg2" type="text" autocomplete="off"></div>
@@ -238,7 +237,7 @@ select,input[type=text],input:not([type]){min-height:44px;width:100%;padding:6px
 </section>
 <section class="panel" role="tabpanel" id="p-pravidla" aria-labelledby="tb-pravidla" hidden>
 <h2>Ako čítať zoznam a čo platí pre všetkých</h2>
-<p>Tieto pravidlá platia pre každú odbornosť. Pravidlá konkrétnych výkonov danej odbornosti nájdete v záložke Ťahák, kontrolu výkonov na pacienta za deň v záložke Kontrola vykazovania.</p>
+<p>Tieto pravidlá platia pre každú odbornosť. Pravidlá konkrétnych výkonov danej odbornosti nájdete v záložke Ťahák, kontrolu výkonov na pacienta za deň v záložke Kontrola.</p>
 <p class="inset"><b>Poznámka:</b> Rozsah pravidiel pre odbornosť závisí od počtu jej schválených výkonov.</p>
 <div class="acc">
 <details open><summary>Čo obsahuje každý výkon</summary><div class="in">
@@ -412,7 +411,7 @@ table.t{width:100%;border-collapse:collapse;font-size:15px}
 </style>
 <section class="panel" role="tabpanel" id="p-kontrola" aria-labelledby="tb-kontrola" hidden>
 <h2>Kontrola vykazovania jedného dňa</h2>
-<p>Zadajte kódy výkonov, ktoré ste jednému pacientovi v jeden deň urobili. Kontrola overí odbornosť, typ zariadenia, zakázané kombinácie, „samostatne“, povinný liek a kombinácie, diagnózy a frekvenciu za deň. Kontrola beží len vo vašom prehliadači.</p>
+<p>Zadajte kódy výkonov, ktoré ste jednému pacientovi v jeden deň urobili. Kontrola overí odbornosť, typ zariadenia, počty podľa všetkých frekvencií (za deň, mesiac, rok aj za život), zakázané a povinné kombinácie, „samostatne“, liek, diagnózy, vek pacienta a schválenie revíznym lekárom. Kontrola beží len vo vašom prehliadači.</p>
 <div class="kgrid">
 <div class="kin">
  <div id="m-kody">
@@ -429,8 +428,8 @@ table.t{width:100%;border-collapse:collapse;font-size:15px}
  <div class="two">
   <div><label for="zar">Typ zariadenia</label><select id="zar"></select></div>
  </div>
- <label class="cbx"><input type="checkbox" id="drug"> K výkonom je vykázané podané liečivo</label>
- <button class="lnk" id="clr">Vymazať zadanie</button>
+ <label class="cbx"><input type="checkbox" id="drug"> Vykážem aj podané liečivo</label>
+ <button class="btn2 opnew" type="button" data-opnew="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nový prípad</button>
  <button class="mbar" id="mbar" type="button"></button>
 </div>
 <div class="out" id="out" aria-live="polite"></div>
@@ -589,6 +588,21 @@ footer{border-top:1px solid var(--line);color:var(--muted)}
 .nepov .tg{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:#fff;background:var(--err);border-radius:999px;padding:2px 9px;margin:0 8px 4px 0;vertical-align:1px}
 .nepov li:first-child{border-top:0}
 .qq.nb>summary b{color:var(--err)}
+
+/* tabuľky na mobile: obsah bunky plynie ako text (kódy oddelené čiarkou zostanú v riadku) */
+@media(max-width:640px){.stack td{display:block;position:relative;padding:3px 0 3px 8em;min-height:1.4em}.stack td::before{position:absolute;left:0;top:3px;width:7.5em}}
+/* štatistiky odbornosti len v Ťaháku a Pravidlách; pri opise a kontrole je hore len výber odbornosti */
+body[data-tab=opis] .figs,body[data-tab=kontrola] .figs{display:none}
+/* Nový prípad */
+.inhead .opnew{min-height:40px;padding:8px 14px;font-size:15px;gap:6px}
+.opnew svg{flex:none}
+.newend{margin:22px 0 4px;text-align:center}.newend .btn2{width:100%;max-width:420px;justify-content:center}.newend p{margin:8px 0 0}
+#p-kontrola .opnew{margin-top:6px}
+/* diktovanie: kým sa mikrofón zapína */
+.opmic.wait{background:#B3261E;color:#fff;opacity:.75}
+.opmic.wait svg{animation:none}
+.opnew{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+[hidden]{display:none!important}
 </style>
 </main>
 
@@ -1191,15 +1205,19 @@ function opDescribed(R){const m=new Map();
   if(!k||!VM.has(k))continue;m.set(k,(m.get(k)||0)+Math.max(1,i.cnt||1))}
  for(const k of OP.extra)if(VM.has(k)&&!m.has(k))m.set(k,1);
  return [...m].map(([k,c])=>({k,c}))}
-function nepovHtml(R){
+function nepovHtml(R,B){
  const D=opDescribed(R);OP.D=D;const E=D.length?checkRows(D).filter(f=>f.s==='e'):[];
  const cx=[];for(const i of R.items){if(i.neg||!(i.cands.length===0||i.bk))continue;for(const k of i.cx||[])if(VM.has(k)&&!cx.some(x=>x.k===k))cx.push({k,ctx:i.ctx})}
- if(!E.length&&!cx.length)return '';
+ /* slovo z opisu, ku ktorému sú výkony len iných odborností (napr. spirometria u internistu) */
+ const ox=(B||[]).filter(b=>b.f&&!b.f.n.length&&!b.f.o.length&&b.f.x.length&&!/^Výkony: /.test(b.t)).map(b=>{const x=b.f.x.filter(v=>b.f.terms.some(t=>fold(v.n).includes(t.slice(0,6))));const od=[...new Set((x.length?x:b.f.x).flatMap(v=>v.od))].filter(o=>o!=='N');return {t:b.t.replace(/^.*„|“$/g,''),od,ex:(x.length?x:b.f.x).slice(0,3)}});
+ if(!E.length&&!cx.length&&!ox.length)return '';
+ const nm=f=>{const n=f.codes.filter(k=>VM.has(k)&&!f.m.includes(VM.get(k).n)).map(k=>VM.get(k).n);return n.length?`<b>${esc(n.join(' + '))}</b>: `:''};
  const pl=(n,a,b,c)=>n===1?a:n<5?b:c,desc=D.map(x=>x.k+(x.c>1?' '+x.c+'×':'')).join(', ');
  const nb=R.items.some(i=>!i.neg&&i.bk&&!ansOk(i)&&i.cands.length);
- return `<div class="nepov" role="alert"><h3>${E.length?`Opísané takto vykázať nemožno: ${E.length} ${pl(E.length,'chyba','chyby','chýb')}`:'Nezodpovedá opisu'}</h3>`
-  +(E.length?`<p>Opísané výkony (${esc(desc)}) by v Kontrole vykazovania neprešli. Kontrola je rovnaká ako na stránke Pravidlá kódovania na pilotvykony.sk. Návrhy nižšie ukazujú, ako to vykázať správne.</p>`:'')
-  +`<ul>${E.map(f=>`<li><span class="tg">Chyba</span><span>${linkText(f.m)}</span></li>`).join('')}${cx.map(x=>`<li><span class="tg">Nezodpovedá opisu</span><span>${link(x.k)} <b>${esc(VM.get(x.k).n)}</b>: v opise je „${esc(x.ctx)}“, výkon je ${esc((VM.get(x.k).n.match(/bez [^\s,.;]+/i)||['bez toho'])[0])}.</span></li>`).join('')}</ul>`
+ const n=E.length+ox.length;
+ return `<div class="nepov" role="alert"><h3>${n?`Takto vykázať nemožno: ${n} ${pl(n,'chyba','chyby','chýb')}`:'Nezodpovedá opisu'}</h3>`
+  +(n?`<p>Kontrola rovnaká ako v záložke Kontrola a na stránke Pravidlá kódovania (pilotvykony.sk). Ako to vykázať správne, ukazujú návrhy nižšie.</p>`:'')
+  +`<ul>${E.map(f=>`<li><span class="tg">Chyba</span><span>${nm(f)}${linkText(f.m)}</span></li>`).join('')}${ox.map(o=>`<li><span class="tg">Chyba</span><span><b>„${esc(o.t)}“</b>: výkony s týmto slovom (${o.ex.map(v=>link(v.k)).join(', ')}) vykazujú len odbornosti ${esc(listSk(o.od.map(odbN)))}, nie ${esc(odbN(st.odb))}.</span></li>`).join('')}${cx.map(x=>`<li><span class="tg">Nezodpovedá opisu</span><span>${link(x.k)} <b>${esc(VM.get(x.k).n)}</b>: v opise je „${esc(x.ctx)}“, výkon je ${esc((VM.get(x.k).n.match(/bez [^\s,.;]+/i)||['bez toho'])[0])}.</span></li>`).join('')}</ul>`
   +(nb?'<p class="small">Ak ste pacientovi urobili niečo iné, vyberte to nižšie v časti Spresnite.</p>':'')
   +(E.length?`<button type="button" class="lnk" data-opdesc="1">Zobraziť opísané v záložke Kontrola</button>`:'')+`</div>`}
 function opDescSel(){if(!OP.D||!OP.D.length)return;st.rows=OP.D.map(x=>({k:x.k,c:x.c}));st.sample='';st.note='Prevzaté z opisu prípadu tak, ako bol opísaný (pred úpravou podľa pravidiel)';setTab('kontrola');$('#tabs').scrollIntoView()}
@@ -1251,6 +1269,7 @@ function opAlts(items){
    if(f){const n=`${VM.get(k).n} (${k}) nie je v návrhu: ${f.m}`;if(!res[0].notes.includes(n))res[0].notes.push(n);inRes.add(k)}}}
  return res;
 }
+const NEWEND=`<div class="newend"><button type="button" class="btn2 opnew" data-opnew="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nový prípad</button><p class="small muted">Vymaže opis, odpovede, diagnózu, vek aj kódy v Kontrole.</p></div>`;
 const ansLabel=(it,k)=>{const q=it.d&&it.d.q;const a=q&&q.a.find(x=>x[1]===k);if(a)return a[0];const v=VM.get(k),p=exTyp(v);return p&&it.d&&it.d.id==='vysetrenie'?`${EXL[p]} (${v.n})`:v.n};
 function opRun(){
  const txt=OP.sub||'';
@@ -1262,14 +1281,13 @@ function opRun(){
 function opRender(){
  if(!V.length)return;
  const o=ODB.find(x=>x.k===st.odb);
- $('#exr').innerHTML='<span class="small muted lab">Príklady (kliknutím vložíte):</span>'+(OPEX[st.odb]||OPEX[SPOJ[st.odb]]||OPEX._).map(t=>`<button class="chip" data-opex="${esc(t)}">${esc(t)}</button>`).join('');
- {const o=ODB.find(x=>x.k===st.odb);$('#op-odb').textContent=o?`${o.k} · ${o.n}`:st.odb}
+ $('#exr').innerHTML='<span class="small muted lab">Príklady:</span>'+(OPEX[st.odb]||OPEX[SPOJ[st.odb]]||OPEX._).map(t=>`<button class="chip" data-opex="${esc(t)}">${esc(t)}</button>`).join('');
  if($('#dg2').value!==st.dg)$('#dg2').value=st.dg;{const av=st.age==null?'':String(st.age);if($('#age2').value!==av&&document.activeElement!==$('#age2'))$('#age2').value=av}$('#dg2').placeholder='napr. '+(DGEX[st.odb]||'I10');$('#drug2').checked=st.drug;
  const R=OP.R,items=opItems();
- const cov=['001','004','104'].includes(st.odb)?'':`<p class="small muted">Slovník pojmov je zatiaľ pripravený pre odbornosti 001 a 004 a pre spoločné výkony (N). Pri odbornosti ${esc(st.odb)} sa výkony hľadajú aj podľa názvov v zozname.</p>`;
+ const cov=['001','004','104'].includes(st.odb)||!R?'':`<p class="small muted">Pri tejto odbornosti Kodybara zatiaľ spoľahlivo rozpozná najmä vyšetrenia a spoločné výkony. Ostatné výkony nájde podľa slov z ich názvov.</p>`;
  opBtn();
  if(!R){$('#rz').innerHTML=cov;$('#alts').innerHTML='<h3 class="ah">Návrhy kódovania</h3><p class="sum">Napíšte alebo nadiktujte, čo ste pacientovi urobili, a ťuknite na Navrhnúť kódy. Návrhy sa zobrazia tu.</p>';return}
- let h='';
+ let h='',hR='',hQ='',hU='';
  const neg=R.items.filter(i=>i.neg),no=R.items.filter(i=>!i.neg&&!i.cands.length&&i.notOwn.length);
  const chip=i=>{const one=i.cands.length===1?i.cands[0]:(OP.ans[i.id]&&i.cands.includes(OP.ans[i.id])?OP.ans[i.id]:null);
   const cx=i.many?` <span class="muted">(„${esc(i.ctx.length>40?i.ctx.slice(0,38)+'…':i.ctx)}“)</span>`:'';
@@ -1287,7 +1305,13 @@ function opRender(){
  /* vo vetách s rozpoznaným výkonom sa hľadajú len odborné výrazy (ultrazvuk, USG, EKG, odber…) */
  /* v nadpise slovo tak, ako ho lekár napísal (s diakritikou) */
  const ow=(txt,t)=>(String(txt).match(/[\p{L}\d]+/gu)||[]).find(w=>fold(w).startsWith(t.slice(0,Math.min(t.length,6))))||t;
- for(const u of R.left){const toks=u.toks.filter(t=>ZM.isSyn(t)&&!/^vysetr/.test(t));const f=toks.length?opFind(toks,true):null;if(f)B.push({t:`Ďalšie výkony k slovu „${toks.map(t=>ow(u.txt,t)).join(' ')}“`,f})}
+ const usedN=new Set(R.items.flatMap(i=>[...i.cands,...(i.blk||[]),...i.notOwn]).flatMap(k=>fold(VM.get(k).n).split(/[^a-z]+/).filter(w=>w.length>=5).map(w=>w.slice(0,6))));
+ const NUMT=/^(jed(en|na|no|neho|nemu|nou|nu|nym|nych|nej)|jedenkrat|raz|dva|dve|dvoch|dvakrat|trikrat|druh[a-z]*|ten|tento|tato|toto)$/;
+ for(const u of R.left){const tk=u.toks.filter(t=>!/^vysetr/.test(t)&&!NUMT.test(t));
+  /* ďalšie slovo opisu sa hľadá, len ak ním začína názov niektorého výkonu (napr. „spirometriu“ → Spirometria…), nie je to počet (3 svalov) ani príčastie (zhodnotené) */
+  const fu=fold(u.txt),first=t=>{const q=t.slice(0,6);return wix().some(x=>x.n.startsWith(' '+q))};
+  const syn=tk.filter(t=>ZM.isSyn(t)),nam=tk.filter(t=>!ZM.isSyn(t)&&t.length>=6&&!verb(t)&&!/(ene|eny|ena|eno|ane|any|ana|ano)$/.test(t)&&first(t)&&!usedN.has(t.slice(0,6))&&!new RegExp('\\d\\s*x?\\s+'+t.slice(0,5)).test(fu));
+  for(const g of [syn,...nam.map(t=>[t])]){if(!g.length)continue;const f=opFind(g,true);if(f)B.push({t:`Ďalšie výkony k slovu „${g.map(t=>ow(u.txt,t)).join(' ')}“`,f})}}
  OP.B=B;
  for(const [si,b] of B.entries()){
   const f=b.f;if(!f){h+=`<h3>${esc(b.t)}</h3><p class="small muted">K týmto slovám sa v zozname nenašiel žiadny výkon.</p>`;continue}
@@ -1300,20 +1324,20 @@ function opRender(){
   h+=`<div class="bar">${tot?`<button class="btn" data-oppickadd="${si}" type="button"></button>`:''}${f.x.length?`<button class="lnk" data-opother="${si}" type="button">${so?'Skryť výkony iných odborností':`Zobraziť aj výkony iných odborností (${f.x.length})`}</button>`:''}</div>`;
  }
  const hasNo=R.items.some(i=>!i.neg&&(i.bk&&!ansOk(i)||!i.cands.length&&(i.notOwn.length||(i.cx||[]).length)));
- if(shown.length||ex.length||(!B.length&&!hasNo))h+=`<h3>Rozpoznané z opisu</h3>`+(shown.length||ex.length?`<div class="chips">${shown.map(chip).join('')}${ex.join('')}</div>`:'<p class="small">Z opisu sa zatiaľ nepodarilo rozpoznať žiadny výkon.</p>');
- if(neg.length)h+=`<p class="small muted">Vynechané, lebo v opise je zápor alebo plán: ${neg.map(i=>esc(i.l)).join(', ')}.</p>`;
+ if(shown.length||ex.length||(!B.length&&!hasNo))hR+=`<h3>Rozpoznané z opisu</h3>`+(shown.length||ex.length?`<div class="chips">${shown.map(chip).join('')}${ex.join('')}</div>`:'<p class="small">Z opisu sa zatiaľ nepodarilo rozpoznať žiadny výkon.</p>');
+ if(neg.length)hR+=`<p class="small muted">Vynechané, lebo v opise je zápor alebo plán: ${neg.map(i=>esc(i.l)).join(', ')}.</p>`;
  const qs=[...R.items.filter(i=>!i.neg&&i.bk&&!ansOk(i)&&i.cands.length&&!OP.off.has(i.id)),...items.filter(i=>i.pref.length>1)];
- if(qs.length){h+=`<h3>Spresnite</h3>`;
+ if(qs.length){hQ+=`<h3>Spresnite</h3>`;
   for(const it of qs){const q=it.d&&it.d.q,cur=OP.ans[it.id]&&it.cands.includes(OP.ans[it.id])?OP.ans[it.id]:null;
    const nb=it.bk&&!cur;
    const qt=(nb?`${it.blk.map(k=>VM.get(k).n).join(', ')} vykázať nemôžete. Urobili ste pacientovi niečo z tohto?`:q&&it.id!=='vysetrenie'?q.t:it.id==='vysetrenie'?'Aké vyšetrenie to bolo?':`Ktorý výkon zodpovedá: ${it.l}?`)+(it.many?` („${it.ctx}“)`:'');
    const sure=cur||(it.d&&(it.d.dv||1)>=2)||it.sig.length===1,def=cur||it.pref[0];
-   h+=`<details class="qq${nb?' nb':''}"${OP.open.has(it.id)||!sure||nb?' open':''} data-qid="${esc(it.id)}"><summary><b>${esc(qt)}</b> <span class="qs">${nb?'nič nevybrané, nie je v návrhu':esc(ansLabel(it,def).replace(/\s*\(.*\)\s*$/,''))+(cur?'':it.sig.includes(def)?' · podľa opisu':' · predvolené')}</span></summary><fieldset><legend class="vh">${esc(qt)}</legend>`+it.pref.map(k=>`<label><input type="radio" name="q-${esc(it.id)}" value="${esc(k)}" data-opq="${esc(it.id)}"${cur===k?' checked':''}><span>${esc(ansLabel(it,k))} <small class="num">${esc(k)}</small>${it.sig.includes(k)&&!cur?'<span class="by">podľa opisu</span>':''}</span></label>`).join('')+`</fieldset></details>`}}
- if(unused.length)h+=`<p class="small muted">Nepoužité časti opisu: ${unused.map(u=>'„'+esc(u.txt)+'“').join(', ')}. Ak ide o výkon, doplňte ho v záložke Kontrola vykazovania.</p>`;
+   hQ+=`<details class="qq${nb?' nb':''}"${OP.open.has(it.id)||!sure||nb?' open':''} data-qid="${esc(it.id)}"><summary><b>${esc(qt)}</b> <span class="qs">${nb?'nič nevybrané, nie je v návrhu':esc(ansLabel(it,def).replace(/\s*\(.*\)\s*$/,''))+(cur?'':it.sig.includes(def)?' · podľa opisu':' · predvolené')}</span></summary><fieldset><legend class="vh">${esc(qt)}</legend>`+it.pref.map(k=>`<label><input type="radio" name="q-${esc(it.id)}" value="${esc(k)}" data-opq="${esc(it.id)}"${cur===k?' checked':''}><span>${esc(ansLabel(it,k))} <small class="num">${esc(k)}</small>${it.sig.includes(k)&&!cur?'<span class="by">podľa opisu</span>':''}</span></label>`).join('')+`</fieldset></details>`}}
+ if(unused.length)hU+=`<p class="small muted">Nepoužité časti opisu: ${unused.map(u=>'„'+esc(u.txt)+'“').join(', ')}. Ak ide o výkon, doplňte ho v záložke Kontrola.</p>`;
  /* návrhy */
  const A=opAlts(items);OP.A=A;
- $('#rz').innerHTML=cov+nepovHtml(R)+h;pickBtn();
- if(!A.length){$('#alts').innerHTML=`<h3 class="ah">Návrhy kódovania</h3><p class="sum">${R.items.some(i=>!i.neg&&(i.bk||!i.cands.length&&i.notOwn.length))?'Opísaný výkon pri vašej odbornosti a type zariadenia vykázať nemožno, preto návrh nie je. Ak ste pacientovi urobili niečo iné, vyberte to vyššie alebo doplňte opis.':(OP.B||[]).length?'Označte výkony v zozname a kliknite na Pridať vybrané do návrhu.':'Z opisu sa nepodarilo zostaviť návrh. Skúste opis doplniť alebo zadajte kódy v záložke Kontrola vykazovania.'}</p>`;return}
+ $('#rz').innerHTML=cov+hR+nepovHtml(R,B)+hQ+h+hU;pickBtn();
+ if(!A.length){$('#alts').innerHTML=`<h3 class="ah">Návrhy kódovania</h3><p class="sum">${R.items.some(i=>!i.neg&&(i.bk||!i.cands.length&&i.notOwn.length))?'Opísaný výkon pri vašej odbornosti a type zariadenia vykázať nemožno, preto návrh nie je. Ak ste pacientovi urobili niečo iné, vyberte to vyššie alebo doplňte opis.':(OP.B||[]).length?'Označte výkony v zozname a ťuknite na Pridať vybrané do návrhu.':'Z opisu sa nepodarilo zostaviť návrh. Skúste opis doplniť alebo zadajte kódy v záložke Kontrola.'}</p>${NEWEND}`;return}
  const pl=(n,a,b,c)=>n===1?a:n<5?b:c;
  const L='ABC',b0=A[0];
  /* výkony z opisu, ktoré návrh A vynechal (napr. kanyla pri infúzii) – práve tie bývajú v Pilote častou chybou */
@@ -1323,7 +1347,7 @@ function opRender(){
  $('#alts').innerHTML=`<h3 class="ah">Návrhy kódovania</h3><p class="stale" id="op-stale"${OP.sub&&$('#opis').value.trim()!==OP.sub?'':' hidden'}>Opis ste zmenili. Návrhy sú k predchádzajúcemu zneniu, ťuknite na Navrhnúť znova.</p>`+(A.length===1?`<p class="small muted">${Object.keys(OP.ans).some(id=>items.some(i=>i.id===id))?'Podľa opisu a vašich odpovedí je len jeden návrh.':'Opis je jednoznačný, preto je len jeden návrh.'}</p>`:`<p class="small muted swipe">${A.length} návrhy, potiahnite pre ďalšie</p>`)+'<div class="altw">'+A.map((al,i)=>{
   const vc=al.ne?'e':al.nw?'w':'o',vt=al.ne?`${al.ne} ${pl(al.ne,'chyba','chyby','chýb')}`:al.nw?`Bez chýb, ${al.nw} ${pl(al.nw,'upozornenie','upozornenia','upozornení')}`:'Bez chýb';
   return `<div class="alt${i===0?' best':''}"><h4>Návrh ${L[i]}${i===0?' · odporúčaný':''}</h4>${i?`<p class="diff">${esc(diff(al))}</p>`:''}<p class="vd ${vc}">Kontrola: ${vt}</p><ul class="ac">${al.a.map(x=>{const pr=pilotRow(x.k),hi=pr&&parseFloat(String(pr.pct).replace(',','.'))>=5;return `<li><span class="ck">${link(x.k)}</span><span>${esc(VM.get(x.k).n)}${hi?` <span class="flag e">Pilot: ${esc(pr.pct)} odmietnutých</span>`:''}</span><span class="num">${x.c>1?x.c+'x':''}</span></li>`}).join('')}</ul>${al.notes.map(n=>`<p class="nt">${linkText(n)}</p>`).join('')}${al.F.filter(f=>f.s!=='i').length?`<details class="more"><summary>Výsledok kontroly</summary><ul class="finds">${al.F.filter(f=>f.s!=='i').map(f=>`<li class="fd ${f.s}"><span class="tag">${{e:'Chyba',w:'Upozornenie'}[f.s]}</span><span>${linkText(f.m)}</span></li>`).join('')}</ul></details>`:''}<button class="${i===0?'btn':'btn2'}" data-opsel="${i}">Vybrať a skontrolovať</button></div>`}).join('')+'</div>'
-  +pozorHtml([...A[0].a.map(x=>x.k),...dropped,...A.flatMap(al=>al.a.map(x=>x.k))],{freq:true,main:A[0].a.map(x=>x.k),dropped,pozn:Object.fromEntries(items.flatMap(it=>it.d&&it.d.pozn?it.cands.map(k=>[k,it.d.pozn]):[]))});
+  +pozorHtml([...A[0].a.map(x=>x.k),...dropped,...A.flatMap(al=>al.a.map(x=>x.k))],{freq:true,main:A[0].a.map(x=>x.k),dropped,pozn:Object.fromEntries(items.flatMap(it=>it.d&&it.d.pozn?it.cands.map(k=>[k,it.d.pozn]):[]))})+NEWEND;
 }
 function opSelect(i){
  const al=OP.A&&OP.A[i];if(!al)return;
@@ -1331,47 +1355,65 @@ function opSelect(i){
  setTab('kontrola');$('#tabs').scrollIntoView();
 }
 /* odoslanie opisu: návrhy sa zostavia až po ťuknutí na Navrhnúť kódy (alebo Ctrl+Enter) */
-function opBtn(){const t=$('#opis').value.trim(),b=$('#op-go');b.disabled=!t;b.classList.toggle('dirty',!!t&&t!==OP.sub);b.firstChild.textContent=OP.sub&&t&&t!==OP.sub?'Navrhnúť znova':'Navrhnúť kódy';$('#op-clr').hidden=!t&&!OP.sub;
+function opBtn(){const t=$('#opis').value.trim(),b=$('#op-go');b.disabled=!t;b.classList.toggle('dirty',!!t&&t!==OP.sub);b.firstChild.textContent=OP.sub&&t&&t!==OP.sub?'Navrhnúť znova':'Navrhnúť kódy';$('#op-new').hidden=!t&&!OP.sub&&!(st.rows.length&&!st.sample);$('#exr').hidden=!!t||!!OP.R;
  const st_=$('#op-stale');if(st_)st_.hidden=!(OP.sub&&t!==OP.sub)}
-function opSubmit(){if(OP.rec)try{OP.rec.stop()}catch(e){}const t=$('#opis').value.trim();if(!t)return;if(OP.sub&&t!==OP.sub&&!t.startsWith(OP.sub.slice(0,12)))opReset();OP.sub=t;opRun();
+function opSubmit(){if(OP.rec)micStop();const t=$('#opis').value.trim();if(!t)return;if(OP.sub&&t!==OP.sub&&!t.startsWith(OP.sub.slice(0,12)))opReset();OP.sub=t;opRun();
  $('#op-hint').textContent='Hotovo. Opis môžete doplniť a ťuknúť na Navrhnúť znova.';
  if(document.activeElement===$('#opis'))$('#opis').blur();
  const tg=window.innerWidth<=860?$('#rz'):null;if(tg)tg.scrollIntoView({behavior:'smooth',block:'start'})}
-function opClear(){if(OP.rec)try{OP.rec.abort()}catch(e){}$('#opis').value='';OP.sub='';opReset();OP.R=null;st.age=null;OP.ageT=false;$('#op-hint').textContent=MICH;opRender();$('#opis').focus()}
+function newCase(){micAbort();$('#opis').value='';OP.sub='';opReset();OP.R=null;
+ st.dg='';st.age=null;st.drug=false;st.rows=[];st.note='';st.sample='';
+ $('#op-hint').textContent=MICH;if(st.tab!=='opis')setTab('opis');else opRender();kontrola();
+ const c=document.querySelector('.incard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{try{$('#opis').focus({preventScroll:true})}catch(e){$('#opis').focus()}},350)}
 /* diktovanie: tlačidlo spustí rozpoznávanie reči prehliadača (Safari, Chrome, Edge); kde nie je, poradí mikrofón na klávesnici */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const MICH='Píšte, alebo ťuknite na Diktovať a hovorte. Keď skončíte, ťuknite na Navrhnúť kódy. Nepíšte meno ani rodné číslo pacienta.';
 function micKeyboard(pre){const ta=$('#opis');ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}
  const ua=navigator.userAgent,m=/iphone|ipad|ipod|android/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1)?'ťuknite na mikrofón na klávesnici (vpravo dole) a hovorte.':/mac/i.test(ua)?'stlačte dvakrát kláves Fn (alebo kláves s mikrofónom) a hovorte.':/windows/i.test(ua)?'stlačte kláves Windows + H a hovorte.':'zapnite diktovanie v systéme a hovorte.';
  $('#op-hint').textContent=(pre?pre+' ':'')+'Diktovať môžete aj takto: '+m+' Keď skončíte, ťuknite na Navrhnúť kódy.'}
-function micUi(on){const b=$('#op-mic');b.classList.toggle('rec',on);b.setAttribute('aria-pressed',on?'true':'false');b.lastChild.textContent=on?'Zastaviť':'Diktovať'}
+function micUi(on){const b=$('#op-mic');b.classList.toggle('rec',!!on);b.classList.toggle('wait',on==='wait');b.setAttribute('aria-pressed',on?'true':'false');b.lastChild.textContent=on?'Zastaviť':'Diktovať'}
+const micHint=t=>{$('#op-hint').textContent=t};
+const micDone=()=>micHint($('#opis').value.trim()?'Hotovo. Skontrolujte text a ťuknite na Navrhnúť kódy.':MICH);
+/* zruší diktovanie bez čakania na prehliadač (tlačidlo sa nikdy nezasekne) */
+function micAbort(){const r=OP.rec;OP.rec=null;clearTimeout(OP.micWd);if(r)try{r.abort()}catch(e){}micUi(false)}
+function micStop(){const r=OP.rec;OP.rec=null;clearTimeout(OP.micWd);micUi(false);micDone();opBtn();if(r){try{r.stop()}catch(e){}setTimeout(()=>{try{r.abort()}catch(e){}},2500)}}
+/* keď sa mikrofón do 4 s nespustí, diktovanie sa zruší a aplikácia poradí mikrofón na klávesnici */
+const micWatch=()=>{clearTimeout(OP.micWd);OP.micWd=setTimeout(()=>{if(OP.rec&&!OP.recOn){micAbort();micKeyboard('Mikrofón sa v tomto prehliadači nespustil.')}},4000)};
 /* v ukážke na claude.ai: diktovanie cez platformu (Chrome a aplikácia Claude na počítači) */
 let DICT=null;if(DEMO&&window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{DICT=d}).catch(()=>{});
 function dictStart(){
  const ta=$('#opis'),base=ta.value.replace(/\s+$/,''),sep=base&&!/[,.;:]$/.test(base)?', ':base?' ':'';let fin='';
  const show=tmp=>{ta.value=(base+sep+(fin+' '+(tmp||'')).trim()).trim();opBtn()};
+ const me={stop:()=>{try{DICT.stop()}catch(e){}},abort:()=>{try{DICT.stop()}catch(e){}}};
  if(!OP.dictInit){OP.dictInit=1;
-  DICT.onPartial(({text})=>{OP.dPart(text)});DICT.onFinal(({text})=>{OP.dFin(text)});
-  DICT.onState(({state})=>{const on=state==='listening';OP.rec=on?{stop:()=>DICT.stop(),abort:()=>DICT.stop()}:null;micUi(on);
-   $('#op-hint').textContent=on?'Počúvam… Hovorte, na konci ťuknite na Zastaviť.':($('#opis').value.trim()?'Hotovo. Skontrolujte text a ťuknite na Navrhnúť kódy.':MICH);opBtn()})}
+  DICT.onPartial(({text})=>{OP.dPart&&OP.dPart(text)});DICT.onFinal(({text})=>{OP.dFin&&OP.dFin(text)});
+  DICT.onState(({state})=>{const cur=OP.dMe;if(!cur||OP.rec!==cur)return;
+   if(state==='listening'){OP.recOn=true;micUi(true);micHint('Počúvam… Hovorte, na konci ťuknite na Zastaviť.')}
+   else if(OP.recOn){OP.rec=null;clearTimeout(OP.micWd);micUi(false);micDone();opBtn()}})}
  OP.dPart=t=>show(t);OP.dFin=t=>{fin=(fin+' '+t).trim();show('')};
- DICT.start().catch(e=>{micKeyboard(e&&/not_granted/.test(String(e.code||e.message||e))?'Mikrofón nie je povolený.':'Diktovanie sa nepodarilo.')});
+ OP.dMe=me;OP.rec=me;OP.recOn=false;micUi('wait');micHint('Zapínam mikrofón…');micWatch();
+ DICT.start().catch(e=>{if(OP.rec===me){micAbort();micKeyboard(e&&/not_granted/.test(String(e.code||e.message||e))?'Mikrofón nie je povolený.':'Diktovanie sa nepodarilo.')}});
 }
 function opMic(){
- if(OP.rec){try{OP.rec.stop()}catch(e){}return}
+ if(OP.rec){micStop();return}
  if(DICT){dictStart();return}
  if(!SR){micKeyboard('Tento prehliadač nevie diktovať tlačidlom.');return}
  if(navigator.onLine===false){micKeyboard('Diktovanie tlačidlom potrebuje internet.');return}
- const ta=$('#opis'),base=ta.value.replace(/\s+$/,''),sep=base&&!/[,.;:]$/.test(base)?', ':base?' ':'';let fin='';
+ const ta=$('#opis'),base=ta.value.replace(/\s+$/,''),sep=base&&!/[,.;:]$/.test(base)?', ':base?' ':'';let fin='',err='';
  let r;try{r=new SR()}catch(e){micKeyboard();return}
  r.lang='sk-SK';r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
- r.onresult=e=>{let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else tmp+=t}
+ const on=()=>{if(OP.rec===r&&!OP.recOn){OP.recOn=true;clearTimeout(OP.micWd);micUi(true);micHint('Počúvam… Hovorte, na konci ťuknite na Zastaviť.')}};
+ r.onaudiostart=on;r.onspeechstart=on;
+ /* text sa dopíše aj po ťuknutí na Zastaviť, ak ho prehliadač ešte pošle */
+ r.onresult=e=>{on();let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else tmp+=t}
   ta.value=(base+sep+(fin+tmp).trim()).trim();opBtn()};
- r.onerror=e=>{const c=e.error;OP.recErr=c==='not-allowed'||c==='service-not-allowed'?'Mikrofón nie je povolený. Povoľte ho pre túto stránku v nastaveniach prehliadača.':c==='network'?'Diktovanie tlačidlom potrebuje internet.':c==='no-speech'?'Nezachytil sa žiadny hlas. Skúste to znova.':c==='aborted'?'':'Diktovanie sa nepodarilo.'};
- r.onend=()=>{OP.rec=null;micUi(false);if(OP.recErr){const m=OP.recErr;OP.recErr='';if(/povolený|internet|nepodarilo/.test(m))micKeyboard(m);else $('#op-hint').textContent=m}
-  else $('#op-hint').textContent=ta.value.trim()?'Hotovo. Skontrolujte text a ťuknite na Navrhnúť kódy.':MICH;opBtn()};
- try{r.start()}catch(e){micKeyboard();return}
- OP.rec=r;OP.recErr='';micUi(true);$('#op-hint').textContent='Počúvam… Hovorte, na konci ťuknite na Zastaviť.';
+ r.onerror=e=>{const c=e.error;err=c==='not-allowed'||c==='service-not-allowed'?'Mikrofón nie je povolený. Povoľte ho pre túto stránku v nastaveniach prehliadača.':c==='network'?'Diktovanie tlačidlom potrebuje internet.':c==='no-speech'?'Nezachytil sa žiadny hlas. Skúste to znova.':c==='aborted'?'':'Diktovanie sa nepodarilo.'};
+ r.onend=()=>{if(OP.rec!==r){if(!OP.rec)micDone();opBtn();return}
+  OP.rec=null;clearTimeout(OP.micWd);micUi(false);
+  if(err){if(/povolený|internet|nepodarilo/.test(err))micKeyboard(err);else micHint(err)}else micDone();opBtn()};
+ OP.rec=r;OP.recOn=false;micUi('wait');micHint('Zapínam mikrofón…');
+ try{r.start()}catch(e){OP.rec=null;micUi(false);micKeyboard();return}
+ micWatch();
 }
 function opReset(){OP.ans={};OP.off=new Set();OP.extra=[];OP.dgT=false;OP.drugT=false;OP.ageT=false;OP.open=new Set();OP.pick=new Set();OP.other=new Set()}
 /* ---- výber odbornosti ---- */
@@ -1395,6 +1437,7 @@ function figs(){
 function setTab(t,focus){
  st.tab=t;
  for(const x of TABS){const b=$('#tb-'+x),p=$('#p-'+x);b.setAttribute('aria-selected',x===t);b.tabIndex=x===t?0:-1;p.hidden=x!==t}
+ document.body.dataset.tab=t;
  if(focus)$('#tb-'+t).focus();
  try{history.replaceState(null,'',`#o${st.odb}-${t}`)}catch(e){}
  render();
@@ -1604,7 +1647,7 @@ document.addEventListener('click',ev=>{
  if(t.dataset.opex!=null){opReset();$('#opis').value=t.dataset.opex;OP.sub='';opSubmit();return}
  if(t.id==='op-go'){opSubmit();return}
  if(t.id==='op-mic'){opMic();return}
- if(t.id==='op-clr'){opClear();return}
+ if(t.dataset.opnew){newCase();return}
  if(t.dataset.opoff){OP.off.add(t.dataset.opoff);return opRender()}
  if(t.dataset.opon){OP.off.delete(t.dataset.opon);return opRender()}
  if(t.dataset.opadd){if(!OP.extra.includes(t.dataset.opadd))OP.extra.push(t.dataset.opadd);return opRender()}
@@ -1614,7 +1657,6 @@ document.addEventListener('click',ev=>{
  if(t.dataset.opsel!=null){opSelect(+t.dataset.opsel);return}
  if(t.dataset.opdesc){opDescSel();return}
  if(t.id==='zz-now'){ZZ.now();return}
- if(t.id==='op-odb'){$('#picksec').scrollIntoView({behavior:'smooth',block:'center'});$('#odb').focus();return}
  if(t.dataset.sim){ZZ.sim(t.dataset.sim);return}
  if(t.dataset.go){openCard(t.dataset.go);return}
  if(t.id==='mdl-x'){closeCard();return}
