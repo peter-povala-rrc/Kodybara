@@ -613,6 +613,30 @@ const isCur=()=>CURSET.has(st.odb);
 const own=v=>v.od.includes(st.odb);
 const isN=v=>v.od.includes('N');
 const rel=v=>own(v)||isN(v);
+/* ==== Spoločné pravidlá kontroly vykazovania ====
+   Ten istý súbor je v aplikácii Kodybara aj v bloku Pravidlá kódovania na pilotvykony.sk,
+   aby kontrola dala na oboch miestach rovnaký výsledok. Potrebuje: st, VM, PREV, ODB, LEG, fold, freq, rel. */
+function pkAgeOf(t){const sents=t=>t.replace(/\.\s+/g,'.\u0000').split('\u0000');let mn=null,mx=null,src='';
+  for(const s0 of sents(t)){const s=s0.toLowerCase().trim();
+   if(!/^zdravotný výkon sa (vykazuje|vykonáva)/.test(s))continue;
+   if(/najviac|krát|interval|diagnóz|výnimk|okrem|sedení|mesiac/.test(s))continue;
+   let m,hit=1;
+   if(m=/vo veku (?:od )?(\d+)\s*(?:až|do|–|-)\s*(\d+)\s*rok/.exec(s)){mn=+m[1];mx=+m[2]}
+   else if(m=/od dosiahnutia veku (\d+)\s*rok/.exec(s))mn=+m[1];
+   else if(m=/(?:nad|starš\S* ako) (\d+)\s*rok/.exec(s))mn=+m[1];
+   else if(m=/do (?:dosiahnutia )?(?:veku )?(\d+)\s*rok/.exec(s))mx=+m[1];
+   else hit=0;
+   if(hit)src=s0.trim().replace(/\.$/,'');
+  }
+  return src?[mn,mx,src]:null}
+/* vek zo stĺpca frekvencie „iné“ (vek 65+, vek nad 12 rokov, vek 3 - 6 rokov, do 6 rokov) */
+function pkAgeI(fi){if(!fi)return null;const s=String(fi).toLowerCase().trim();let m;
+ if(m=/vek (\d+)\s*\+/.exec(s))return [+m[1],null,`frekvencia v zozname: ${fi}`];
+ if(m=/vek nad (\d+)/.exec(s))return [+m[1],null,`frekvencia v zozname: ${fi}`];
+ if(m=/vek (\d+)\s*[-–]\s*(\d+)/.exec(s))return [+m[1],+m[2],`frekvencia v zozname: ${fi}`];
+ if(m=/^do (\d+) rokov$/.exec(s))return [null,+m[1],`frekvencia v zozname: ${fi}`];
+ return null}
+const ageOfV=v=>{if(v.ag===undefined)v.ag=pkAgeOf(v.r||'')||pkAgeI((v.f||{}).i);return v.ag};
 /* závislosti: výkon musí byť pre zvolenú odbornosť (alebo spoločný N) a pre zvolený typ zariadenia */
 const zarOk=v=>v.z.includes('N')||v.z.includes(st.zar);
 const okV=v=>rel(v)&&zarOk(v);
@@ -632,6 +656,50 @@ function caps(v){const out=[];for(const [p,val] of Object.entries(v.f||{})){cons
  return out.sort((a,b)=>a.n-b.n)}
 const capOf=v=>caps(v)[0]||null;
 const DGS=v=>(String(v.r).match(/[^.]*s kódom diagnózy[^.]*/)||[''])[0].trim();
+function normDg(s){return String(s).toUpperCase().replace(/[^A-Z0-9,; ]/g,'').split(/[,; ]+/).filter(Boolean)}
+function dgMatch(v,list){return list.some(d=>v.dgp.p.some(p=>p[0]==='p'?d.startsWith(p[1]):(d.slice(0,3)>=p[1]&&d.slice(0,3)<=p[2])))}
+/* slovne opísaný zákaz (napr. „s iným výkonom odberu venóznej krvi“): upozorní len vtedy, keď sa ho niektorý zo zadaných výkonov môže týkať */
+const XTS=new Set(['vykon','zdrav','inymi','inym','iny','ine','ktore','ktory','spolu','pocas','rovna','vykaz','jeden','ostat','danom','tohto','takom','sucas','alebo','pri','pre','bez']);
+function xtHit(v,others){const ws=[...new Set((fold(v.xt).match(/[a-z]{4,}/g)||[]).map(w=>w.slice(0,5)).filter(w=>!XTS.has(w)))];if(!ws.length)return true;
+ const need=Math.min(2,ws.length);
+ return others.some(c=>{const o=VM.get(c);if(!o)return false;const n=fold(o.n+' '+String(o.o).slice(0,240));return ws.filter(w=>n.includes(w)).length>=need})}
+function check(){
+ const F=[],add=(s,codes,m)=>F.push({s,codes,m});
+ const codes=st.rows.map(r=>r.k),known=st.rows.filter(r=>VM.has(r.k));
+ const dgl=normDg(st.dg);
+ for(const r of st.rows){if(VM.has(r.k))continue;const p=PREV.get(r.k);
+  if(p&&VM.has(p[2]))add('e',[r.k],`${r.k} nie je v aktuálnom zozname. V Pilote 1 to bol výkon „${p[1]}“; v zozname ho nahrádza ${p[2]} ${VM.get(p[2]).n}.`);
+  else add('e',[r.k],`${r.k} nie je v aktuálnom zozname výkonov.`)}
+ for(const r of known){const v=VM.get(r.k),k=v.k,others=codes.filter(c=>c!==k);
+  if(!rel(v))add('e',[k],`${k} ${v.n}: odbornosť ${odbN(st.odb)} tento výkon vykazovať nemôže. Vykazujú ho len odbornosti ${listSk(v.od.map(odbN))}.`);
+  if(!zarOk(v))add('e',[k],`${k} sa nevykazuje v type zariadenia ${zarN(st.zar)}. Vykazuje sa len v: ${listSk(v.z.map(zarN))}.`);
+  if(REVL.test(v.r))add('w',[k],`${k}: úhradu musí vopred schváliť revízny lekár zdravotnej poisťovne.`);
+  if(/certifik/i.test(v.kt))add('i',[k],`${k} môže vykonávať len: ${v.kt}.`);
+  if(ageOfV(v)){const [mn,mx,src]=v.ag,a=st.age==null?null:st.age;
+   if(a!=null&&((mn!=null&&a<mn)||(mx!=null&&a>mx)))add('e',[k],`${k} sa u pacienta vo veku ${a} ${a===1?'rok':a>=2&&a<=4?'roky':'rokov'} nevykazuje. Pravidlo: ${src}.`);
+   else if(a==null)add('w',[k],`${k}, vekové obmedzenie: ${src}. Doplňte vek pacienta.`)}
+  if(v.al&&others.length)add('e',[k],`${k} sa vykazuje samostatne: v ten istý deň s ním nevykazujte iné výkony (${others.join(', ')}).`);
+  if(v.pi)add('i',[k],`${k}: „samostatne“ tu znamená jeden výkon za každú žiadosť. Počet (${r.c}) má zodpovedať počtu žiadostí.`);
+  if(v.na&&!others.length)add('e',[k],`${k} sa nevykazuje samostatne, len spolu s iným výkonom, napríklad vyšetrením.`);
+  if(v.drug&&!st.drug)add('e',[k],`${k} sa bez vykázaného liečiva neuzná. Vykážte podaný liek a označte to vyššie.`);
+  const cp=capOf(v);
+  if(cp&&r.c>cp.n)add('e',[k],`${k} sa vykazuje najviac ${cp.txt}, zadané ${r.c}×.`);
+  else if(v.f.d&&!v.dm&&!/oko/.test(v.f.d))add('i',[k],`${k}: frekvencia za deň je „${v.f.d}“.`);
+  if(!v.dgp&&!dgl.length&&DGS(v))add('w',[k],`${k}: ${DGS(v)}. Zadajte diagnózu.`);
+  if(v.pc.length&&!v.pc.some(c=>codes.includes(c)))add('e',[k],`${k} sa vykazuje len spolu s ${v.pc.length>1?'niektorým z výkonov ':''}${v.pc.join(', ')}.`);
+  if(v.pt)add('w',[k],`${k}, povinná kombinácia: ${v.pt}. Overte podľa opisu.`);
+  if(v.xt&&others.length&&xtHit(v,others))add('w',[k],`${k} sa nevykazuje ani s: ${v.xt}. Overte, či sem nepatrí niektorý zo zadaných výkonov.`);
+  if(v.dgp){if(!dgl.length)add('w',[k],`${k} sa uzná len s diagnózou: ${v.dg}. Zadajte diagnózu.`);
+   else if(!v.dgp.ok)add('w',[k],`${k}, podmienka diagnózy: ${v.dg}. Overte ručne.`);
+   else if(!dgMatch(v,dgl))add('e',[k],`${k} sa s diagnózou ${st.dg.toUpperCase()} neuzná. Povolené diagnózy: ${v.dg}.`)}
+  const long=freq({f:Object.fromEntries(Object.entries(v.f).filter(([x])=>x!=='d'))});
+  if(long.length)add('i',[k],`${k}: najviac ${long.join(', ')}. Overte v histórii pacienta.`);
+ }
+ for(let i=0;i<known.length;i++)for(let j=i+1;j<known.length;j++){const a=VM.get(known[i].k),b=VM.get(known[j].k);if(a.al||b.al)continue;
+  const ab=a.fc.includes(b.k),ba=b.fc.includes(a.k);
+  if(ab||ba)add('e',[a.k,b.k],`${a.k} a ${b.k} sa v ten istý deň spolu nevykazujú. Zákaz je uvedený pri ${ab&&ba?'oboch výkonoch':ab?a.k:b.k}.`)}
+ return F;
+}
 const pts=v=>parseInt(v.b,10)||0;
 const uniq=a=>[...new Set(a)];
 const CODE=/\b\d[A-Z]\d{5}\b/g;
@@ -684,26 +752,6 @@ function pkParseZoznam(txt){
  return {D,names};
 }
 /* vekové obmedzenie: len vety „Zdravotný výkon sa vykazuje/vykonáva … do/od/vo veku … rokov“ bez frekvencie a výnimiek */
-function pkAgeOf(t){const sents=t=>t.replace(/\.\s+/g,'.\u0000').split('\u0000');let mn=null,mx=null,src='';
-  for(const s0 of sents(t)){const s=s0.toLowerCase().trim();
-   if(!/^zdravotný výkon sa (vykazuje|vykonáva)/.test(s))continue;
-   if(/najviac|krát|interval|diagnóz|výnimk|okrem|sedení|mesiac/.test(s))continue;
-   let m,hit=1;
-   if(m=/vo veku (?:od )?(\d+)\s*(?:až|do|–|-)\s*(\d+)\s*rok/.exec(s)){mn=+m[1];mx=+m[2]}
-   else if(m=/od dosiahnutia veku (\d+)\s*rok/.exec(s))mn=+m[1];
-   else if(m=/(?:nad|starš\S* ako) (\d+)\s*rok/.exec(s))mn=+m[1];
-   else if(m=/do (?:dosiahnutia )?(?:veku )?(\d+)\s*rok/.exec(s))mx=+m[1];
-   else hit=0;
-   if(hit)src=s0.trim().replace(/\.$/,'');
-  }
-  return src?[mn,mx,src]:null}
-/* vek zo stĺpca frekvencie „iné“ (vek 65+, vek nad 12 rokov, vek 3 - 6 rokov, do 6 rokov) */
-function pkAgeI(fi){if(!fi)return null;const s=String(fi).toLowerCase().trim();let m;
- if(m=/vek (\d+)\s*\+/.exec(s))return [+m[1],null,`frekvencia v zozname: ${fi}`];
- if(m=/vek nad (\d+)/.exec(s))return [+m[1],null,`frekvencia v zozname: ${fi}`];
- if(m=/vek (\d+)\s*[-–]\s*(\d+)/.exec(s))return [+m[1],+m[2],`frekvencia v zozname: ${fi}`];
- if(m=/^do (\d+) rokov$/.exec(s))return [null,+m[1],`frekvencia v zozname: ${fi}`];
- return null}
 function pkBuildV(D){
  const CODE=/\b\d[A-Z]\d{5}\b/g,codes=t=>String(t).match(CODE)||[];
  const ALL=new Set(D.map(d=>d.kod));
@@ -1132,19 +1180,29 @@ function whyNot(k){const v=VM.get(k),r=[];
  if(!rel(v))r.push(`vykazujú ho len odbornosti ${listSk(v.od.map(odbN))}, nie ${odbN(st.odb)}`);
  if(!zarOk(v))r.push(`vykazuje sa len v type zariadenia ${listSk(v.z.map(zarN))}, nie ${zarN(st.zar)}`);
  return r.join('; ')}
-function nepovHtml(R,A0){
- /* jeden prehľad: čo z opisu nemožno vykázať a prečo (odbornosť, zariadenie, počet, kombinácia, nezhoda s opisom) */
- const L=[],has=k=>L.some(x=>x.k===k),li=(t,k,h)=>`<li><span class="tg">${t}</span><span><span class="ck">${link(k)}</span> <b>${esc(VM.get(k).n)}</b>: ${h}</span></li>`;
- for(const i of R.items){if(i.neg)continue;
-  if(!i.cands.length||i.bk)for(const k of i.cx||[]){if(VM.has(k)&&!has(k))L.push({k,t:'c',h:li('Nezodpovedá opisu',k,`v opise je „${esc(i.ctx)}“, výkon je ${esc((VM.get(k).n.match(/bez [^\s,.;]+/i)||['bez toho'])[0])}.`)})}
-  const ks=i.bk?i.blk:(!i.cands.length&&!(i.cx||[]).length?i.notOwn:[]);
-  for(const k of ks){const v=VM.get(k);if(!v||has(k))continue;L.push({k,t:'o',o:!rel(v),z:!zarOk(v),h:li('Nepovolený výkon',k,`${esc(whyNot(k))}.${i.bk&&i.cands.length?(ansOk(i)?` Namiesto neho je v návrhu ${esc(OP.ans[i.id])}, ktoré ste vybrali.`:' Ak ste pacientovi urobili niečo iné, vyberte to nižšie v časti Spresnite.'):''}`)})}}
- if(A0){for(const o of A0.over||[])if(!has(o.k))L.push({k:o.k,t:'p',h:li('Nepovolený počet',o.k,`v opise ${o.c}×, vykazuje sa najviac ${esc(o.txt)}. Vykázať môžete ${o.n}×, ${o.c-o.n===1?'ďalší výkon':'ďalšie výkony'} nie.`)});
-  for(const d of A0.drops||[])if(!has(d.k)&&!A0.a.some(y=>y.k===d.k))L.push({k:d.k,t:'k',h:li('Nepovolená kombinácia',d.k,esc(d.m))})}
- if(!L.length)return '';
- const T={o:['Nepovolený výkon','Nepovolené výkony'],p:['Nepovolený počet','Nepovolené počty'],k:['Nepovolená kombinácia','Nepovolené kombinácie'],c:['Nezodpovedá opisu','Nezodpovedajú opisu']};
- const ty=[...new Set(L.map(x=>x.t))],tt=ty.length===1?T[ty[0]][L.length>1?1:0]:'Čo z opisu nemožno vykázať';
- return `<div class="nepov" role="alert"><h3>${tt}</h3><p>${ty.length===1&&ty[0]==='p'?'Podľa pravidiel zoznamu sa toľko nevykazuje. V odporúčanom návrhu je len povolený počet.':'Podľa pravidiel zoznamu sa toto nevykazuje, preto to v odporúčanom návrhu nie je'+(ty.includes('p')?'; pri počte je v návrhu len povolený počet.':'.')}</p><ul>${L.map(x=>x.h).join('')}</ul>${L.some(x=>x.o)?'<p class="small">Ak máte nastavenú inú odbornosť, než v ktorej pracujete, zmeňte ju tlačidlom pri poli Nový prípad.</p>':''}${L.some(x=>x.z)?'<p class="small">Typ zariadenia zmeníte v záložke Kontrola.</p>':''}</div>`}
+/* to, čo lekár opísal (kódy a počty tak, ako ich opísal, vrátane nepovolených), na kontrolu rovnakú ako Kontrola vykazovania */
+function opDescribed(R){const m=new Map();
+ for(const i of R.items){if(i.neg||OP.off.has(i.id))continue;let k=null;
+  if(ansOk(i))k=OP.ans[i.id];
+  else if(i.bk&&i.blk.length)k=i.blk[0];
+  else if(i.cands.length)k=i.sig.find(x=>i.cands.includes(x))||i.pref[0];
+  else if(i.blk&&i.blk.length)k=i.blk[0];
+  else if(i.notOwn.length&&!(i.cx||[]).length)k=i.notOwn[0];
+  if(!k||!VM.has(k))continue;m.set(k,(m.get(k)||0)+Math.max(1,i.cnt||1))}
+ for(const k of OP.extra)if(VM.has(k)&&!m.has(k))m.set(k,1);
+ return [...m].map(([k,c])=>({k,c}))}
+function nepovHtml(R){
+ const D=opDescribed(R);OP.D=D;const E=D.length?checkRows(D).filter(f=>f.s==='e'):[];
+ const cx=[];for(const i of R.items){if(i.neg||!(i.cands.length===0||i.bk))continue;for(const k of i.cx||[])if(VM.has(k)&&!cx.some(x=>x.k===k))cx.push({k,ctx:i.ctx})}
+ if(!E.length&&!cx.length)return '';
+ const pl=(n,a,b,c)=>n===1?a:n<5?b:c,desc=D.map(x=>x.k+(x.c>1?' '+x.c+'×':'')).join(', ');
+ const nb=R.items.some(i=>!i.neg&&i.bk&&!ansOk(i)&&i.cands.length);
+ return `<div class="nepov" role="alert"><h3>${E.length?`Opísané takto vykázať nemožno: ${E.length} ${pl(E.length,'chyba','chyby','chýb')}`:'Nezodpovedá opisu'}</h3>`
+  +(E.length?`<p>Opísané výkony (${esc(desc)}) by v Kontrole vykazovania neprešli. Kontrola je rovnaká ako na stránke Pravidlá kódovania na pilotvykony.sk. Návrhy nižšie ukazujú, ako to vykázať správne.</p>`:'')
+  +`<ul>${E.map(f=>`<li><span class="tg">Chyba</span><span>${linkText(f.m)}</span></li>`).join('')}${cx.map(x=>`<li><span class="tg">Nezodpovedá opisu</span><span>${link(x.k)} <b>${esc(VM.get(x.k).n)}</b>: v opise je „${esc(x.ctx)}“, výkon je ${esc((VM.get(x.k).n.match(/bez [^\s,.;]+/i)||['bez toho'])[0])}.</span></li>`).join('')}</ul>`
+  +(nb?'<p class="small">Ak ste pacientovi urobili niečo iné, vyberte to nižšie v časti Spresnite.</p>':'')
+  +(E.length?`<button type="button" class="lnk" data-opdesc="1">Zobraziť opísané v záložke Kontrola</button>`:'')+`</div>`}
+function opDescSel(){if(!OP.D||!OP.D.length)return;st.rows=OP.D.map(x=>({k:x.k,c:x.c}));st.sample='';st.note='Prevzaté z opisu prípadu tak, ako bol opísaný (pred úpravou podľa pravidiel)';setTab('kontrola');$('#tabs').scrollIntoView()}
 function opItems(){
  const R=OP.R;if(!R)return [];
  const it=R.items.filter(i=>!i.neg&&!OP.off.has(i.id)&&i.cands.length&&!(i.bk&&!ansOk(i)));
@@ -1254,7 +1312,7 @@ function opRender(){
  if(unused.length)h+=`<p class="small muted">Nepoužité časti opisu: ${unused.map(u=>'„'+esc(u.txt)+'“').join(', ')}. Ak ide o výkon, doplňte ho v záložke Kontrola vykazovania.</p>`;
  /* návrhy */
  const A=opAlts(items);OP.A=A;
- $('#rz').innerHTML=cov+nepovHtml(R,A[0])+h;pickBtn();
+ $('#rz').innerHTML=cov+nepovHtml(R)+h;pickBtn();
  if(!A.length){$('#alts').innerHTML=`<h3 class="ah">Návrhy kódovania</h3><p class="sum">${R.items.some(i=>!i.neg&&(i.bk||!i.cands.length&&i.notOwn.length))?'Opísaný výkon pri vašej odbornosti a type zariadenia vykázať nemožno, preto návrh nie je. Ak ste pacientovi urobili niečo iné, vyberte to vyššie alebo doplňte opis.':(OP.B||[]).length?'Označte výkony v zozname a kliknite na Pridať vybrané do návrhu.':'Z opisu sa nepodarilo zostaviť návrh. Skúste opis doplniť alebo zadajte kódy v záložke Kontrola vykazovania.'}</p>`;return}
  const pl=(n,a,b,c)=>n===1?a:n<5?b:c;
  const L='ABC',b0=A[0];
@@ -1453,50 +1511,6 @@ function openCard(k){
 }
 function closeCard(){if($('#mdl').hidden)return;$('#mdl').hidden=true;if(mdlPrev&&mdlPrev.focus)try{mdlPrev.focus()}catch(e){}}
 /* ---- kontrola ---- */
-function normDg(s){return String(s).toUpperCase().replace(/[^A-Z0-9,; ]/g,'').split(/[,; ]+/).filter(Boolean)}
-function dgMatch(v,list){return list.some(d=>v.dgp.p.some(p=>p[0]==='p'?d.startsWith(p[1]):(d.slice(0,3)>=p[1]&&d.slice(0,3)<=p[2])))}
-/* slovne opísaný zákaz (napr. „s iným výkonom odberu venóznej krvi“): upozorní len vtedy, keď sa ho niektorý zo zadaných výkonov môže týkať */
-const XTS=new Set(['vykon','zdrav','inymi','inym','iny','ine','ktore','ktory','spolu','pocas','rovna','vykaz','jeden','ostat','danom','tohto','takom','sucas','alebo','pri','pre','bez']);
-function xtHit(v,others){const ws=[...new Set((fold(v.xt).match(/[a-z]{4,}/g)||[]).map(w=>w.slice(0,5)).filter(w=>!XTS.has(w)))];if(!ws.length)return true;
- const need=Math.min(2,ws.length);
- return others.some(c=>{const o=VM.get(c);if(!o)return false;const n=fold(o.n+' '+String(o.o).slice(0,240));return ws.filter(w=>n.includes(w)).length>=need})}
-function check(){
- const F=[],add=(s,codes,m)=>F.push({s,codes,m});
- const codes=st.rows.map(r=>r.k),known=st.rows.filter(r=>VM.has(r.k));
- const dgl=normDg(st.dg);
- for(const r of st.rows){if(VM.has(r.k))continue;const p=PREV.get(r.k);
-  if(p&&VM.has(p[2]))add('e',[r.k],`${r.k} nie je v aktuálnom zozname. V Pilote 1 to bol výkon „${p[1]}“; v zozname ho nahrádza ${p[2]} ${VM.get(p[2]).n}.`);
-  else add('e',[r.k],`${r.k} nie je v aktuálnom zozname výkonov.`)}
- for(const r of known){const v=VM.get(r.k),k=v.k,others=codes.filter(c=>c!==k);
-  if(!rel(v))add('e',[k],`${k} ${v.n}: odbornosť ${odbN(st.odb)} tento výkon vykazovať nemôže. Vykazujú ho len odbornosti ${listSk(v.od.map(odbN))}.`);
-  if(!zarOk(v))add('e',[k],`${k} sa nevykazuje v type zariadenia ${zarN(st.zar)}. Vykazuje sa len v: ${listSk(v.z.map(zarN))}.`);
-  if(REVL.test(v.r))add('w',[k],`${k}: úhradu musí vopred schváliť revízny lekár zdravotnej poisťovne.`);
-  if(/certifik/i.test(v.kt))add('i',[k],`${k} môže vykonávať len: ${v.kt}.`);
-  if(v.ag){const [mn,mx,src]=v.ag,a=st.age;
-   if(a!=null&&((mn!=null&&a<mn)||(mx!=null&&a>mx)))add('e',[k],`${k} sa u pacienta vo veku ${a} ${a===1?'rok':a>=2&&a<=4?'roky':'rokov'} nevykazuje. Pravidlo: ${src}.`);
-   else if(a==null)add('w',[k],`${k}, vekové obmedzenie: ${src}. Doplňte vek pacienta.`)}
-  if(v.al&&others.length)add('e',[k],`${k} sa vykazuje samostatne: v ten istý deň s ním nevykazujte iné výkony (${others.join(', ')}).`);
-  if(v.pi)add('i',[k],`${k}: „samostatne“ tu znamená jeden výkon za každú žiadosť. Počet (${r.c}) má zodpovedať počtu žiadostí.`);
-  if(v.na&&!others.length)add('e',[k],`${k} sa nevykazuje samostatne, len spolu s iným výkonom, napríklad vyšetrením.`);
-  if(v.drug&&!st.drug)add('e',[k],`${k} sa bez vykázaného liečiva neuzná. Vykážte podaný liek a označte to vyššie.`);
-  const cp=capOf(v);
-  if(cp&&r.c>cp.n)add('e',[k],`${k} sa vykazuje najviac ${cp.txt}, zadané ${r.c}×.`);
-  else if(v.f.d&&!v.dm&&!/oko/.test(v.f.d))add('i',[k],`${k}: frekvencia za deň je „${v.f.d}“.`);
-  if(!v.dgp&&!dgl.length&&DGS(v))add('w',[k],`${k}: ${DGS(v)}. Zadajte diagnózu.`);
-  if(v.pc.length&&!v.pc.some(c=>codes.includes(c)))add('e',[k],`${k} sa vykazuje len spolu s ${v.pc.length>1?'niektorým z výkonov ':''}${v.pc.join(', ')}.`);
-  if(v.pt)add('w',[k],`${k}, povinná kombinácia: ${v.pt}. Overte podľa opisu.`);
-  if(v.xt&&others.length&&xtHit(v,others))add('w',[k],`${k} sa nevykazuje ani s: ${v.xt}. Overte, či sem nepatrí niektorý zo zadaných výkonov.`);
-  if(v.dgp){if(!dgl.length)add('w',[k],`${k} sa uzná len s diagnózou: ${v.dg}. Zadajte diagnózu.`);
-   else if(!v.dgp.ok)add('w',[k],`${k}, podmienka diagnózy: ${v.dg}. Overte ručne.`);
-   else if(!dgMatch(v,dgl))add('e',[k],`${k} sa s diagnózou ${st.dg.toUpperCase()} neuzná. Povolené diagnózy: ${v.dg}.`)}
-  const long=freq({f:Object.fromEntries(Object.entries(v.f).filter(([x])=>x!=='d'))});
-  if(long.length)add('i',[k],`${k}: najviac ${long.join(', ')}. Overte v histórii pacienta.`);
- }
- for(let i=0;i<known.length;i++)for(let j=i+1;j<known.length;j++){const a=VM.get(known[i].k),b=VM.get(known[j].k);if(a.al||b.al)continue;
-  const ab=a.fc.includes(b.k),ba=b.fc.includes(a.k);
-  if(ab||ba)add('e',[a.k,b.k],`${a.k} a ${b.k} sa v ten istý deň spolu nevykazujú. Zákaz je uvedený pri ${ab&&ba?'oboch výkonoch':ab?a.k:b.k}.`)}
- return F;
-}
 function kontrola(){
  const F=check(),sev={};for(const f of F)for(const c of f.codes){const o={e:3,w:2,i:1}[f.s];if(!sev[c]||sev[c]<o)sev[c]=o}
  const L={3:['e','Chyba'],2:['w','Upozornenie'],1:['o','V poriadku'],0:['o','V poriadku']};
@@ -1598,6 +1612,7 @@ document.addEventListener('click',ev=>{
  if(t.dataset.oppickadd!=null){for(const k of OP.pick)if(!OP.extra.includes(k))OP.extra.push(k);OP.pick.clear();return opRender()}
  if(t.dataset.opother!=null){const i=+t.dataset.opother;OP.other.has(i)?OP.other.delete(i):OP.other.add(i);return opRender()}
  if(t.dataset.opsel!=null){opSelect(+t.dataset.opsel);return}
+ if(t.dataset.opdesc){opDescSel();return}
  if(t.id==='zz-now'){ZZ.now();return}
  if(t.id==='op-odb'){$('#picksec').scrollIntoView({behavior:'smooth',block:'center'});$('#odb').focus();return}
  if(t.dataset.sim){ZZ.sim(t.dataset.sim);return}
@@ -1644,7 +1659,7 @@ async function load(){
 }
 let SNAPV=null;
 function setData(d,names){
- V=d;VM.clear();for(const v of V){v.b=String(v.b).replace(/\*/g,'');if(v.ag===undefined)v.ag=pkAgeOf(v.r||'')||pkAgeI((v.f||{}).i);VM.set(v.k,v)}
+ V=d;VM.clear();for(const v of V){v.b=String(v.b).replace(/\*/g,'');ageOfV(v);VM.set(v.k,v)}
  if(names){const old=new Map(ODB.map(o=>[o.k,o.n]));const codes=[...new Set(V.flatMap(v=>v.od))].filter(k=>/^\d{3}$/.test(k)).sort();
   if(codes.length>20){ODB.splice(0,ODB.length,...codes.map(k=>({k,n:names[k]||old.get(k)||k})));fillOdb();$('#odb').value=st.odb}}
  SIX=null;STAV=ZZ.stav();const se=$('#stav');if(se)se.textContent=STAV;
