@@ -1,7 +1,7 @@
 /* Kodybara – service worker.
    Uloží súbory aplikácie v zariadení, aby fungovala aj bez internetu.
    Nová verzia aplikácie sa stiahne na pozadí a použije sa pri ďalšom otvorení. */
-const VER='cb8f74fde25f';
+const VER='f4eb9930c429';
 const APP='zzv-app-'+VER;
 const FILES=["./", "index.html", "manifest.webmanifest", "data/vykony.json", "icons/apple-touch-icon.png", "icons/favicon-64.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/kodybara-logo.png", "icons/kodybara-mark.png", "fonts/pjs-latin-ext-400.woff2", "fonts/pjs-latin-ext-500.woff2", "fonts/pjs-latin-ext-600.woff2", "fonts/pjs-latin-ext-700.woff2", "fonts/pjs-latin-ext-800.woff2", "fonts/pjs-latin-400.woff2", "fonts/pjs-latin-500.woff2", "fonts/pjs-latin-600.woff2", "fonts/pjs-latin-700.woff2", "fonts/pjs-latin-800.woff2"];
 const BASE=new URL('./',self.location).pathname;
