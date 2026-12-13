@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kodybara</title>
 <meta name="description" content="Kodybara: z opisu prípadu navrhne kódy výkonov podľa nového zoznamu a skontroluje ich podľa pravidiel. Funguje aj bez internetu.">
-<meta name="theme-color" content="#F3EDE4">
+<meta name="theme-color" content="#F7F3EC">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -28,7 +28,7 @@
 /* VOICE work – aplikácia pre lekárov, vecná a pokojná
    IDEA opíš prípad → návrhy kódov → kontrola; plus ťahák a pravidlá; vždy vidno, k akému dňu je zoznam
    PICTURE samotný nástroj: výber odbornosti s číslami, záložky, kontrola s výsledkom vedľa vstupov
-   COLOUR biela, čierny text, modrá pre odkazy a aktívnu záložku; červená, oranžová, modrá a zelená len pre výsledky kontroly
+   COLOUR dizajnový manuál 1.0: krémové pozadie, biele karty, espresso text, terakota pre hlavné tlačidlo a odkazy, kontrolná zelená pre „Bez chýb“; červená a oranžová len pre výsledky kontroly
    TYPE Plus Jakarta Sans (Kodybara)
    LAYOUT 1040 px stĺpec; kontrola v dvoch stĺpcoch, na mobile vstupy a pod nimi výsledok */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#0b0c0c,#e8eaeb);--muted:light-dark(#505a5f,#a3abb0);--link:light-dark(#0065b3,#7ab8ee);--grey:light-dark(#f3f2f1,#1d2124);--line:light-dark(#b1b4b6,#4a5155);--soft:light-dark(#dee0e2,#30363a);--focus:#ffdf0f;--dbg:light-dark(#ffdf0f,#3d3510);--dfg:light-dark(#0b0c0c,#ffe873);--err:light-dark(#b4230e,#ff8d7d);--errb:light-dark(#fbeae7,#3a1d19);--warn:light-dark(#8a4600,#f3b35f);--warnb:light-dark(#fff1db,#382a12);--info:light-dark(#1d5fa8,#8cc0f5);--infob:light-dark(#e9f1fb,#16263a);--ok:light-dark(#00703c,#6cc48a);--okb:light-dark(#e6f4ec,#13291d)}
@@ -103,7 +103,7 @@ select,input[type=text],input:not([type]){min-height:44px;width:100%;padding:6px
 <header class="wrap hd">
 <div class="hd-top">
 <img class="mascot" src="icons/kodybara-mark.png" alt="">
-<div class="hd-id"><h1>Kodybara</h1><p class="cap">Kódovanie výkonov podľa nového zoznamu</p></div>
+<div class="hd-id"><h1>Kodybara</h1><p class="cap">Kódovanie zdravotných výkonov podľa nového zoznamu</p></div>
 </div>
 <div class="zz" id="zz"><span class="dot" id="zz-dot"></span><span id="zz-t">Načítavam zoznam výkonov…</span><button class="lnk" id="zz-now" type="button" hidden>Použiť teraz</button><span id="zz-msg" role="status"></span></div>
 <div id="zzb"></div>
@@ -121,7 +121,7 @@ select,input[type=text],input:not([type]){min-height:44px;width:100%;padding:6px
 @media(max-width:640px){.gate .two{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="wrap" id="gatesec"><div class="gate" id="gate" hidden>
-<img class="gate-logo" src="icons/kodybara-logo.png" alt="Kodybara">
+<div class="glogo"><img src="icons/kodybara-mark.png" alt=""><b>KODYBARA</b><small>Kódovanie zdravotných výkonov</small></div>
 <h2>Najprv vyberte odbornosť ambulancie</h2>
 <p>Návrhy, vyhľadávanie aj kontrola sa obmedzia na výkony vašej odbornosti a na spoločné výkony (N). Aplikácia si výber zapamätá v tomto zariadení. Zmeniť ho môžete kedykoľvek v hornej časti.</p>
 <div class="two"><div><label for="g-odb">Odbornosť ambulancie</label><select id="g-odb"></select></div>
@@ -445,8 +445,10 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding:18px 0 40px;font
 <p>Návrhy a kontrola sú orientačné a nenahrádzajú revíziu zdravotnej poisťovne. Opis prípadu zostáva len v tomto zariadení, aplikácia ho nikam neodosiela ani neukladá. Pri diktovaní tlačidlom prepisuje hlas na text služba vášho prehliadača (napríklad Apple alebo Google), preto potrebuje internet.</p>
 <p class="small muted">Verzia pravidiel kontroly: <span id="rver"></span>. Rovnaké označenie je na stránke Pravidlá kódovania na pilotvykony.sk, ak obe používajú tie isté pravidlá.</p></footer>
 <style>
-/* Kodybara – teplý dizajn: piesok, kakao, karamel; písmo Plus Jakarta Sans */
-:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#F3EDE4;--card:#FFFDF9;--ink:#2B1E16;--muted:#6B584A;--link:#9C5226;--grey:#ECE4D8;--line:#D9CCBB;--soft:#E8DFD2;--focus:#C98A5A;--dbg:#2B1E16;--dfg:#F3EDE4;--err:#B3261E;--errb:#FBE9E6;--warn:#8A4B00;--warnb:#FBEFD9;--info:#6B4A2E;--infob:#F4EADF;--ok:#2F6B2A;--okb:#E3EDDC;--sh:0 6px 24px rgba(43,30,22,.07)}
+/* Kodybara – dizajnový manuál 1.0 (data/brand): espresso #3E2516, terakota #94441F, kapybara teplá #D4965D,
+   krémové pozadie #F7F3EC, kontrolná zelená #4A7A66, biela #FFFFFF; písmo Plus Jakarta Sans (moderné geometrické bezpätkové).
+   Teplá hnedá #D4965D má na krémovom pozadí nízky kontrast, preto len na plochy, rámiky a zvýraznenie, nie na text. */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#F7F3EC;--card:#FFFFFF;--ink:#3E2516;--muted:#6B5646;--link:#94441F;--grey:#EFE7DC;--line:#E0D4C3;--soft:#ECE3D6;--focus:#D4965D;--tan:#D4965D;--tanb:#F6E6D3;--dbg:#3E2516;--dfg:#F7F3EC;--err:#B3261E;--errb:#FBE9E6;--warn:#8A4B00;--warnb:#FBEFD9;--info:#6B4A2E;--infob:#F4EADF;--ok:#4A7A66;--okt:#3D6655;--okb:#E6EFEA;--sh:0 6px 24px rgba(62,37,22,.07)}
 body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:none}
 h1,h2,h3{letter-spacing:-.015em}
@@ -459,8 +461,12 @@ h3{font-weight:700}
 .hd-top{display:flex;align-items:center;justify-content:flex-start;gap:14px}
 .hd h1{font-size:clamp(30px,6vw,40px);font-weight:800;margin:0;line-height:1;letter-spacing:.02em;text-transform:uppercase}
 .hd .cap{font-size:15px;margin:6px 0 0;color:var(--muted)}
-.mascot{width:76px;height:76px;border-radius:50%;object-fit:contain;flex:none;filter:drop-shadow(0 3px 8px rgba(43,30,22,.12))}
-.gate-logo{display:block;width:150px;height:auto;margin:0 auto 10px;mix-blend-mode:multiply}
+.mascot{width:84px;height:auto;flex:none}
+/* primárne logo na úvodnej obrazovke: kapybara, KODYBARA, KÓDOVANIE ZDRAVOTNÝCH VÝKONOV (manuál, časť 1) */
+.glogo{text-align:center;margin:4px auto 16px}
+.glogo img{display:block;width:150px;height:auto;margin:0 auto 6px}
+.glogo b{display:block;font-size:34px;font-weight:800;letter-spacing:.02em;line-height:1;color:var(--ink)}
+.glogo small{display:block;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin-top:5px}
 .zz{border:0;padding:0;margin:14px 0 12px;font-size:13px;color:var(--muted)}
 .zz b{color:var(--ink)}
 .zzb{border-radius:18px;border-left:0;padding:12px 16px}
@@ -469,7 +475,7 @@ h3{font-weight:700}
 select,input[type=text],input:not([type]){border:1.5px solid var(--line);border-radius:14px;background:var(--card);min-height:46px;padding:6px 12px;font-size:16px}
 select:focus,input:focus{border-color:var(--ink)}
 .btn{background:var(--ink);color:var(--card);border-radius:16px;box-shadow:none;min-height:48px;padding:10px 18px;font-weight:700}
-.btn:hover{background:#4A372C}
+.btn:hover{background:#5A3A26}
 .btn:disabled{opacity:.45}
 .btn2{border:0;background:var(--grey);color:var(--ink);border-radius:16px;min-height:46px;padding:8px 16px;font-weight:700}
 .lnk{color:var(--link);font-weight:600}
@@ -490,7 +496,7 @@ select:focus,input:focus{border-color:var(--ink)}
 /* záložky */
 .tabs{border:0;background:var(--soft);border-radius:999px;padding:4px;gap:4px;margin:18px 0 0;flex-wrap:nowrap}
 .tab{flex:1 1 0;border:0;border-radius:999px;color:var(--ink);font-size:15px;font-weight:600;min-height:44px;padding:8px 6px}
-.tab:hover{background:rgba(255,253,249,.55)}
+.tab:hover{background:rgba(255,255,255,.6)}
 .tab[aria-selected=true]{background:var(--ink);color:var(--card);border:0;font-weight:700}
 .panel{padding:14px 0 30px}
 /* opis prípadu */
@@ -498,7 +504,7 @@ select:focus,input:focus{border-color:var(--ink)}
 .inhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .inhead label{font-size:18px;font-weight:700;margin:0}
 .opodb{border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:34px;font:600 13px "Plus Jakarta Sans",sans-serif;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
-.opis textarea{border:0;background:#F8F3EC;border-radius:18px;padding:14px;font-weight:500;min-height:110px}
+.opis textarea{border:0;background:var(--bg);border-radius:18px;padding:14px;font-weight:500;min-height:110px}
 .opis textarea:focus{outline:3px solid var(--focus);outline-offset:0}
 .opis .hint{font-size:14px;margin:0}
 .opact{display:flex;gap:10px}
@@ -506,17 +512,17 @@ select:focus,input:focus{border-color:var(--ink)}
 .opmic.rec{background:#B3261E;color:#fff}
 .opmic.rec svg{animation:pk-pulse 1.1s ease-in-out infinite}
 @keyframes pk-pulse{50%{opacity:.35}}
-.opgo{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-height:52px;border-radius:18px;background:#9C5226;font-size:16px}
-.opgo:hover{background:#82431E}
-.opgo:disabled{background:#D9CCBB;color:#6B584A;opacity:1}
-.opgo.dirty{box-shadow:0 0 0 3px rgba(156,82,38,.25)}
+.opgo{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-height:52px;border-radius:18px;background:var(--link);font-size:16px}
+.opgo:hover{background:#7A3618}
+.opgo:disabled{background:var(--line);color:#6B584A;opacity:1}
+.opgo.dirty{box-shadow:0 0 0 3px rgba(148,68,31,.25)}
 .opclr{align-self:flex-start;min-height:32px;padding:0;font-size:14px}
 .stale{background:var(--warnb);color:var(--warn);border-radius:14px;padding:10px 12px;font-size:14px;margin:0 0 10px}
 .exr{margin:2px 0 4px}
 .exr .chip{background:var(--bg);border:0;border-radius:14px;font-weight:500}
 .opis .two{margin:4px 0 0}
 .rz h3{font-size:17px;margin:20px 0 8px}
-.rc{border:0;background:var(--card);box-shadow:0 1px 4px rgba(43,30,22,.1);border-radius:999px;padding:3px 3px 3px 12px}
+.rc{border:0;background:var(--card);box-shadow:0 1px 4px rgba(62,37,22,.1);border-radius:999px;padding:3px 3px 3px 12px}
 .qq{border-left:0;background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:10px 16px;margin:0 0 10px}
 .qq .by{background:var(--link);border-radius:999px;padding:0 8px}
 .fl{background:var(--card);border-radius:20px;border-top:0;padding:4px 14px;box-shadow:var(--sh)}
@@ -538,18 +544,18 @@ select:focus,input:focus{border-color:var(--ink)}
 .alt .btn,.alt .btn2{width:100%}
 @media(max-width:860px){.swipe{display:block}.altw{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 14px;scrollbar-width:none}.altw::-webkit-scrollbar{display:none}.altw .alt{flex:0 0 86%;scroll-snap-align:start}}
 /* na čo si dať pozor */
-.poz{border-top:0;background:var(--ink);color:#F3EDE4;border-radius:26px;padding:18px;margin-top:16px}
+.poz{border-top:0;background:var(--ink);color:#F7F3EC;border-radius:26px;padding:18px;margin-top:16px}
 .poz .ah2{color:var(--card);font-size:18px}
-.poz .muted{color:#D4C3B2}
-.poz a,.poz .cl{color:#F4C7A1}
-.poz .flag.e{background:#E7B48C;color:var(--ink)}
-.poz .more>summary{color:#F4C7A1}
+.poz .muted{color:#D8C6B3}
+.poz a,.poz .cl{color:var(--tan)}
+.poz .flag.e{background:var(--tan);color:var(--ink)}
+.poz .more>summary{color:var(--tan)}
 .pzg{background:rgba(255,255,255,.08);color:#E8DCCF;border-radius:10px}
 .pz ul{color:#EDE3D8}
 /* kontrola, ťahák, pravidlá */
 .out{border:0;border-radius:26px;background:var(--card);box-shadow:var(--sh);padding:18px}
 .rows{border-top:0}
-.row{background:var(--card);border-radius:14px;margin:0 0 8px;border-bottom:0;box-shadow:0 1px 4px rgba(43,30,22,.06)}
+.row{background:var(--card);border-radius:14px;margin:0 0 8px;border-bottom:0;box-shadow:0 1px 4px rgba(62,37,22,.06)}
 .step button{border:0;background:var(--bg);border-radius:10px}
 .fd{border-radius:14px}
 .tag{border-radius:999px}
@@ -566,13 +572,13 @@ select:focus,input:focus{border-color:var(--ink)}
 .acc summary{color:var(--ink);font-size:17px}
 .ex-row{background:var(--bg);border-radius:14px}
 .tip{background:var(--bg);border-radius:14px}
-.mdl{background:rgba(43,30,22,.45)}
+.mdl{background:rgba(62,37,22,.45)}
 .mdl-box{border:0;border-radius:26px;background:var(--card)}
 .inset{border-left:0;background:var(--card);border-radius:16px;padding:10px 14px}
 .sim{border:1.5px dashed var(--line);border-radius:20px}
 footer{border-top:1px solid var(--line);color:var(--muted)}
 .mbar{border-radius:16px 16px 0 0}
-@media(max-width:640px){.mascot{width:64px;height:64px}.gate-logo{width:120px}.tab{font-size:14px}.figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px}.fig1 b{font-size:19px}.fig1 span{font-size:12px}.pick{padding:14px 16px}}
+@media(max-width:640px){.mascot{width:68px}.glogo img{width:120px}.glogo b{font-size:28px}.tab{font-size:14px}.figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px}.fig1 b{font-size:19px}.fig1 span{font-size:12px}.pick{padding:14px 16px}}
 
 /* nepovolený výkon */
 .nepov{background:var(--errb);color:#5A1A12;border-radius:20px;padding:14px 16px;margin:4px 0 14px}
@@ -597,6 +603,19 @@ body[data-tab=opis] .figs,body[data-tab=kontrola] .figs{display:none}
 .opmic.wait svg{animation:none}
 .opnew{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 [hidden]{display:none!important}
+/* kontrolná zelená: plochy #4A7A66 (biely text), text na svetlom pozadí tmavší odtieň kvôli kontrastu */
+.vd.o{background:var(--ok);color:#fff}
+#zz-msg,.verdict.o,.row.o .rs,.yes{color:var(--okt)}
+/* mobilný pruh s výsledkom v farbách aplikácie */
+@media(max-width:860px){.mbar{background:var(--ink)}.mbar.e{background:var(--err)}.mbar.w{background:var(--warn)}.mbar.o{background:var(--ok)}}
+/* ikonografia (manuál, časť 5): fajka pri „Bez chýb“, výkričník pri chybách a upozorneniach */
+.vd::before{content:"";display:inline-block;width:13px;height:13px;margin:0 5px -2px 0;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.vd.o{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.vd.w,.vd.e{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l9.5 16.5h-19z'/%3E%3Cpath d='M12 10v4.5M12 17.6v.1'/%3E%3C/svg%3E")}
+/* odporúčaný návrh a rozpoznané výkony: teplá hnedá ako zvýraznenie */
+.alt.best{box-shadow:0 0 0 2px var(--tan),var(--sh)}
+.alt.best h4::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tan);margin:0 0 3px 8px}
+.rc b{color:var(--ink)}
 </style>
 </main>
 
