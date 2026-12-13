@@ -86,6 +86,40 @@ select,input[type=text],input:not([type]){min-height:44px;width:100%;padding:6px
 
 
 <style>
+/* sprievodca inštaláciou: karta v hlavičke a okno s krokmi */
+.igc{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:10px 14px;background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:12px 14px;margin:0 0 14px}
+.igc img{width:46px;height:46px;border-radius:12px;flex:none}
+.igc .igt{min-width:0}
+.igc .igt b{display:block;font-size:16px}
+.igc .igt span{display:block;font-size:14px;color:var(--muted)}
+.igc .igb{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+@media(min-width:700px){.igc{grid-template-columns:46px minmax(0,1fr) auto}.igc .igb{grid-column:auto}}
+.igc .btn{min-height:44px;padding:8px 16px}
+.igc a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--card)}
+.igc .lnk{min-height:44px;padding:4px 6px}
+.igc.warn{background:var(--warnb);box-shadow:none;border-left:5px solid var(--warn)}
+.igc.warn .igt span{color:#5C3A00}
+.igc.done{background:var(--okb);box-shadow:none}
+.ig{position:fixed;inset:0;z-index:60;background:rgba(62,37,22,.55);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 12px 24px}
+.ig-box:focus{outline:0}
+.ig-box{position:relative;background:var(--card);border-radius:26px;max-width:470px;width:100%;margin:auto 0;padding:22px 20px 18px;box-shadow:0 12px 40px rgba(62,37,22,.25)}
+.ig-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:var(--grey);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+.ig-box h2{font-size:24px;line-height:1.2;margin:4px 48px 12px 0}
+.ig-ic{display:block;width:62px;height:62px;margin:0 0 6px}
+.ig-why{background:var(--warnb);border-left:5px solid var(--warn);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:16px;line-height:1.45;color:#4A2E00}
+.ig-why b{color:var(--warn)}
+.ig-big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:18px;background:var(--link);color:#fff;font:700 19px "Plus Jakarta Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer;margin:2px 0 16px}
+.ig-big:hover{background:#7A3618;color:#fff}
+.ig-steps{list-style:none;margin:0 0 12px;padding:0;counter-reset:ig}
+.ig-steps li{counter-increment:ig;display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--soft);font-size:17px;line-height:1.4}
+.ig-steps li:first-child{border-top:0}
+.ig-steps li::before{content:counter(ig);display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:var(--tan);color:var(--ink);font-weight:800;font-size:18px}
+.ig-steps svg{display:inline-block;width:26px;height:26px;vertical-align:-7px;margin:0 2px;color:var(--ink)}
+.ig-steps small{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.ig-note{font-size:14px;color:var(--muted);margin:0 0 10px}
+.ig-skip{display:block;margin:4px auto 0;min-height:44px;font-size:15px}
+</style>
+<style>
 .apphead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 20px}
 .apphead h1{margin-bottom:10px}
 .apphead .btn2{margin-bottom:14px}
@@ -107,8 +141,7 @@ select,input[type=text],input:not([type]){min-height:44px;width:100%;padding:6px
 </div>
 <div class="zz" id="zz"><span class="dot" id="zz-dot"></span><span id="zz-t">Načítavam zoznam výkonov…</span><button class="lnk" id="zz-now" type="button" hidden>Použiť teraz</button><span id="zz-msg" role="status"></span></div>
 <div id="zzb"></div>
-<button class="btn2" id="inst" type="button" hidden>Nainštalovať aplikáciu</button>
-<p class="small muted" id="ios" hidden>Inštalácia na iPhone a iPade: v Safari ťuknite na Zdieľať a zvoľte Pridať na plochu.</p>
+<div id="ig-card" hidden></div>
 <noscript><p class="inset"><b>Aplikácia potrebuje zapnutý JavaScript.</b></p></noscript>
 </header>
 
@@ -443,6 +476,7 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding:18px 0 40px;font
 <div class="mdl" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mdl-h"><div class="mdl-box"><button class="mdl-x" id="mdl-x" type="button" aria-label="Zavrieť">×</button><div id="mdl-c" class="cbody"></div></div></div>
 <footer><p>Zdroj: zoznam zdravotných výkonov zverejnený na pilotvykony.sk, stav k <span id="stav">13. 12. 2026</span>. Pri odbornostiach, za ktoré sú k dispozícii údaje z Pilotu 1 (január až august 2026), je ťahák zostavený z najčastejších výkonov v pilote a sú v ňom doplnené aj najčastejšie chyby.</p>
 <p>Návrhy a kontrola sú orientačné a nenahrádzajú revíziu zdravotnej poisťovne. Opis prípadu zostáva len v tomto zariadení, aplikácia ho nikam neodosiela ani neukladá. Pri diktovaní tlačidlom prepisuje hlas na text služba vášho prehliadača (napríklad Apple alebo Google), preto potrebuje internet.</p>
+<p id="ig-help"><button class="lnk" type="button" data-igopen="1">Pomoc s inštaláciou</button></p>
 <p class="small muted">Verzia pravidiel kontroly: <span id="rver"></span>. Rovnaké označenie je na stránke Pravidlá kódovania na pilotvykony.sk, ak obe používajú tie isté pravidlá.</p></footer>
 <style>
 /* Kodybara – dizajnový manuál 1.0 (data/brand): espresso #3E2516, terakota #94441F, kapybara teplá #D4965D,
@@ -470,7 +504,6 @@ h3{font-weight:700}
 .zz{border:0;padding:0;margin:14px 0 12px;font-size:13px;color:var(--muted)}
 .zz b{color:var(--ink)}
 .zzb{border-radius:18px;border-left:0;padding:12px 16px}
-#inst{margin:0 0 12px}
 /* formuláre a tlačidlá */
 select,input[type=text],input:not([type]){border:1.5px solid var(--line);border-radius:14px;background:var(--card);min-height:46px;padding:6px 12px;font-size:16px}
 select:focus,input:focus{border-color:var(--ink)}
@@ -1942,9 +1975,9 @@ function dictStart(){
 function opMic(){
  if(OP.rec){micStop();return}
  if(DICT){dictStart();return}
- if(!SR){micKeyboard('Tento prehliadač nevie diktovať tlačidlom.');return}
+ if(!SR){micKeyboard('Tento prehliadač nevie diktovať tlačidlom.');if(IG.kind==='other'||IG.kind==='inapp')IG.open();return}
  /* Samsung Internet rozpoznávanie reči ponúka, ale mikrofón sa nespustí */
- if(SAMSUNG){micKeyboard('V prehliadači Samsung Internet diktovanie tlačidlom nefunguje (v Chrome áno).');return}
+ if(SAMSUNG){micKeyboard('V prehliadači Samsung Internet diktovanie tlačidlom nefunguje (v Chrome áno).');IG.open();return}
  if(navigator.onLine===false){micKeyboard('Diktovanie tlačidlom potrebuje internet.');return}
  const ta=$('#opis'),base=ta.value.replace(/\s+$/,''),sep=base&&!/[,.;:]$/.test(base)?', ':base?' ':'';let fin='',err='';
  let r;try{r=new SR()}catch(e){micKeyboard();return}
@@ -1964,6 +1997,90 @@ function opMic(){
  micWatch();
 }
 function opReset(){OP.ans={};OP.off=new Set();OP.extra=[];OP.dgT=false;OP.drugT=false;OP.ageT=false;OP.open=new Set();OP.pick=new Set();OP.other=new Set()}
+/* ---- sprievodca inštaláciou ----
+   Podľa prehliadača navedie lekára krok za krokom: Samsung Internet a iné prehliadače na Androide → Chrome (inak nefunguje diktovanie),
+   Chrome na Androide → tlačidlo Nainštalovať, iPhone → kroky Zdieľať a Pridať na plochu. Po inštalácii sa už sám neukazuje;
+   kedykoľvek sa dá otvoriť odkazom Pomoc s inštaláciou v päte. */
+const IG=(()=>{
+ const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1),android=/android/i.test(ua);
+ const inapp=/; wv\)|FBAN|FBAV|Instagram|Line\/|GSA\/|Snapchat/i.test(ua);
+ const chrome=android&&/Chrome\/\d/.test(ua)&&!/SamsungBrowser|EdgA|OPR\/|MiuiBrowser|YaBrowser|Firefox|DuckDuckGo|HuaweiBrowser|HeyTapBrowser|VivoBrowser/i.test(ua)&&!inapp;
+ const kind=DEMO?'demo':android?(chrome?'chrome':/SamsungBrowser/i.test(ua)?'samsung':inapp?'inapp':'other'):ios?'ios':'desktop';
+ const standalone=()=>!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true);
+ const K='kb-inst-v1',later=()=>{try{const t=+JSON.parse(localStorage.getItem(K)||'{}').skip||0;return Date.now()-t<14*864e5}catch(e){return false}};
+ const setLater=()=>{try{localStorage.setItem(K,JSON.stringify({skip:Date.now()}))}catch(e){}};
+ const arrived=/[?&]instalovat=1\b/.test(location.search);
+ if(arrived)try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+ let BIP=null,box=null;
+ /* odkaz, ktorý na Androide otvorí túto stránku priamo v Chrome (ak Chrome nie je, otvorí Obchod Play) */
+ const chromeHref=()=>'intent://'+location.host+location.pathname+'?instalovat=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.android.chrome')+';end';
+ const I={
+  dots:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10H16"/></svg>',
+  add:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+  open:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg>',
+  micoff:'<svg class="ig-ic" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#FBEFD9"/><rect x="25" y="13" width="14" height="24" rx="7" stroke="#8A4B00" stroke-width="3.2"/><path d="M19 30a13 13 0 0 0 26 0M32 43v8M25 51h14" stroke="#8A4B00" stroke-width="3.2" stroke-linecap="round"/><path d="M15 15l34 34" stroke="#B3261E" stroke-width="4" stroke-linecap="round"/></svg>'};
+ const BRW={samsung:'V prehliadači <b>Samsung Internet</b>',other:'V tomto prehliadači',inapp:'V okne, ktoré sa otvorilo z inej aplikácie (napríklad z e-mailu),'};
+ function modal(html){close();box=document.createElement('div');box.className='ig';box.id='ig';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','ig-h');
+  box.innerHTML='<div class="ig-box"><button class="ig-x" type="button" data-igx="1" aria-label="Zavrieť">×</button>'+html+'</div>';document.body.appendChild(box);
+  const bx=box.querySelector('.ig-box');bx.tabIndex=-1;try{bx.focus({preventScroll:true})}catch(e){}}   /* čítačka obrazovky začne oknom, bez rámika na tlačidle */
+ function close(){if(box){box.remove();box=null}}
+ const toChrome=reinstall=>modal(`${I.micoff}<h2 id="ig-h">${reinstall?'Preinštalujte Kodybaru cez Chrome':'Otvorte Kodybaru v Chrome'}</h2>
+  <div class="ig-why"><b>Prečo?</b> ${reinstall?`Túto Kodybaru ste nainštalovali cez ${kind==='samsung'?'prehliadač <b>Samsung Internet</b>':'iný prehliadač ako Chrome'}. V ňom nefunguje diktovanie.`:`${BRW[kind]||'V tomto prehliadači'} nefunguje diktovanie.`} Opis prípadu by ste museli vždy písať. <b>V Chrome stačí ťuknúť na Diktovať a hovoriť.</b>${kind==='inapp'?' Aplikácia sa tu navyše nedá nainštalovať.':''}</div>
+  <a class="ig-big" href="${chromeHref()}">${I.open}Otvoriť v Chrome</a>
+  <ol class="ig-steps">
+   <li><span>Ťuknite na <b>Otvoriť v Chrome</b>.</span></li>
+   <li><span>Otvorí sa Kodybara v Chrome. Ťuknite tam na <b>Nainštalovať</b>.</span></li>
+   <li><span>${reinstall?'Na ploche pribudne nová Kodybara. Tú starú odstráňte: podržte prst na jej ikone a zvoľte <b>Odinštalovať</b>.<small>Stará je tá, v ktorej sa zobrazuje toto okno.</small>':'Kodybara sa pridá na plochu. Odteraz ju otvárajte z plochy.'}</span></li>
+  </ol>
+  <p class="ig-note">Ak Chrome v telefóne nemáte, otvorí sa Obchod Play. Nainštalujte Chrome (je zadarmo) a potom ťuknite na tlačidlo znova.</p>
+  <button class="lnk ig-skip" type="button" data-igskip="1">Pokračovať bez diktovania</button>`);
+ const chromeSteps=()=>modal(`<h2 id="ig-h">Pridajte si Kodybaru na plochu</h2>
+  <ol class="ig-steps">
+   <li><span>Vpravo hore v Chrome ťuknite na tri bodky ${I.dots}.</span></li>
+   <li><span>Zvoľte <b>Pridať na plochu</b> ${I.add} alebo <b>Inštalovať aplikáciu</b>.</span></li>
+   <li><span>Ťuknite na <b>Inštalovať</b>. Kodybara sa objaví na ploche a odteraz ju otvárajte odtiaľ.</span></li>
+  </ol><button class="btn2 ig-skip" type="button" data-igx="1">Rozumiem</button>`);
+ const iosSteps=()=>modal(`<h2 id="ig-h">Pridajte si Kodybaru na plochu</h2>
+  <ol class="ig-steps">
+   <li><span>Ťuknite na <b>Zdieľať</b> ${I.share}.<small>V Safari je dole na obrazovke, prípadne v ponuke s tromi bodkami. V Chrome je vpravo hore.</small></span></li>
+   <li><span>Posuňte zoznam nižšie a ťuknite na <b>Pridať na plochu</b> ${I.add}.</span></li>
+   <li><span>Vpravo hore ťuknite na <b>Pridať</b>. Kodybaru odteraz otvárajte z plochy.</span></li>
+  </ol><button class="btn2 ig-skip" type="button" data-igx="1">Rozumiem</button>`);
+ async function install(){
+  if(BIP){const p=BIP;BIP=null;p.prompt();let ok=false;try{ok=(await p.userChoice).outcome==='accepted'}catch(e){}if(ok){close();card('done')}else card();return}
+  if(kind==='ios')iosSteps();else chromeSteps()}
+ const lastStep=()=>modal(`<h2 id="ig-h">Posledný krok: nainštalujte Kodybaru</h2>
+  <p>Ťuknite na tlačidlo a potom v okne Chrome na <b>Inštalovať</b>. Kodybara sa pridá na plochu.</p>
+  <button class="ig-big" type="button" data-iginst="1">Nainštalovať</button><button class="lnk ig-skip" type="button" data-igx="1">Teraz nie</button>`);
+ /* karta v hlavičke */
+ function card(state){const c=$('#ig-card');if(!c)return;let h='';
+  const ico='<img src="icons/icon-192.png" alt="">';
+  if(state==='done')h=`<div class="igc done">${ico}<div class="igt"><b>Hotovo, Kodybara je na ploche</b><span>Odteraz ju otvárajte z plochy telefónu.</span></div></div>`;
+  else if(standalone()){if(kind==='samsung'||kind==='other')h=`<div class="igc warn">${ico}<div class="igt"><b>Diktovanie tu nefunguje</b><span>Kodybaru nainštalovanú cez Chrome môžete diktovať.</span></div><div class="igb"><button class="btn" type="button" data-igopen="1">Ako na to</button></div></div>`}
+  else if(kind==='samsung'||kind==='other'||kind==='inapp')h=`<div class="igc warn">${ico}<div class="igt"><b>Diktovanie tu nefunguje</b><span>Otvorte Kodybaru v Chrome a nainštalujte ju tam.</span></div><div class="igb"><a class="btn" href="${chromeHref()}">Otvoriť v Chrome</a><button class="lnk" type="button" data-igopen="1">Prečo?</button></div></div>`;
+  else if(!later()&&(kind==='chrome'||kind==='ios'||(kind==='desktop'&&BIP)))h=`<div class="igc">${ico}<div class="igt"><b>Pridajte si Kodybaru ${kind==='desktop'?'do počítača':'na plochu'}</b><span>Otvoríte ju jedným ťuknutím ako aplikáciu a funguje aj bez internetu.</span></div><div class="igb"><button class="btn" type="button" data-iginst="1">${kind==='ios'?'Ako na to':'Nainštalovať'}</button><button class="btn2" type="button" data-iglater="1">Teraz nie</button></div></div>`;
+  c.innerHTML=h;c.hidden=!h}
+ function open(){
+  if(kind==='samsung'||kind==='other'||kind==='inapp')return toChrome(standalone());
+  if(standalone())return modal(`<h2 id="ig-h">Kodybara je nainštalovaná</h2><p>Otvárajte ju z plochy${kind==='desktop'?' alebo zo zoznamu aplikácií':' telefónu'}. Nové verzie sa stiahnu samy, keď je zariadenie pripojené na internet.</p><button class="btn2 ig-skip" type="button" data-igx="1">Rozumiem</button>`);
+  if(kind==='ios')return iosSteps();
+  if(BIP)return lastStep();
+  chromeSteps()}
+ window.addEventListener('beforeinstallprompt',e=>{if(DEMO)return;e.preventDefault();BIP=e;card()});
+ window.addEventListener('appinstalled',()=>{BIP=null;close();card('done')});
+ document.addEventListener('click',e=>{const t=e.target.closest('[data-igx],[data-igskip],[data-iginst],[data-iglater],[data-igopen]');if(!t)return;
+  if(t.dataset.igx)close();
+  else if(t.dataset.igskip){setLater();close();card()}
+  else if(t.dataset.iginst)install();
+  else if(t.dataset.iglater){setLater();card()}
+  else if(t.dataset.igopen)open()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box)close()});
+ /* pri spustení: mimo Chrome na Androide hneď okno s vysvetlením (ak ho lekár nedávno neodložil), po príchode z odkazu posledný krok */
+ function start(){if(kind==='demo'){const h=$('#ig-help');if(h)h.remove();return}card();
+  if((kind==='samsung'||kind==='other'||kind==='inapp')&&!later())toChrome(standalone());
+  else if(arrived&&!standalone()&&(kind==='chrome'||kind==='desktop'))lastStep()}
+ return {start,open,close,kind}})();
 /* odbornosť a typ zariadenia si aplikácia pamätá v zariadení */
 const PREF=(()=>{let m=null;const K='zzv-pref-v1';return {get(){if(m)return m;if(!DEMO)try{m=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}return m||(m={})},set(o){m=Object.assign(this.get(),o);if(!DEMO)try{localStorage.setItem(K,JSON.stringify(m))}catch(e){}}}})();
 const prefZar=()=>{const p=PREF.get();return p.odb===st.odb&&p.zar&&ZAR.includes(p.zar)?p.zar:null};
@@ -1994,12 +2111,6 @@ $('#rz').addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closes
 $('#dg2').addEventListener('input',e=>{st.dg=e.target.value;OP.dgT=!!st.dg.trim();opRender()});
 $('#age2').addEventListener('input',e=>{st.age=ageIn(e.target.value);OP.ageT=st.age!=null;opRender()});
 $('#drug2').addEventListener('change',e=>{st.drug=e.target.checked;OP.drugT=true;opRender()});
-/* inštalácia */
-let BIP=null;
-window.addEventListener('beforeinstallprompt',e=>{if(DEMO)return;e.preventDefault();BIP=e;$('#inst').hidden=false});
-$('#inst').addEventListener('click',async()=>{if(!BIP)return;BIP.prompt();try{await BIP.userChoice}catch(e){}BIP=null;$('#inst').hidden=true});
-window.addEventListener('appinstalled',()=>{$('#inst').hidden=true});
-if(!DEMO&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone)$('#ios').hidden=false;
 fillOdb();
 const HASHODB=/^#o\d{3}/.test(location.hash||'');
 {const p=PREF.get();if(p.odb&&ODB.some(o=>o.k===p.odb))st.odb=p.odb}
@@ -2018,6 +2129,7 @@ $('#g-odb').addEventListener('change',e=>{const v=e.target.value;$('#g-ok').disa
 $('#g-ok').addEventListener('click',()=>{const v=$('#g-odb').value;if(!v)return;st.odb=v;$('#odb').value=v;SIX=null;applyOdb(true);st.zar=$('#g-zar').value||st.zar;PREF.set({odb:st.odb,zar:st.zar});
  $('#gate').hidden=true;document.body.classList.remove('gated');setTab('opis');ZZ.render();if(!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))$('#opis').focus()});
 if(NEEDGATE)showGate();
+IG.start();
 if(DEMO&&window.claude&&window.claude.use)window.claude.use('downloads').then(d=>initDl(d)).catch(()=>initDl());else initDl();
 ZZ.render();ZZ.sw();
 load().then(s=>{setData(s.D,s.names);applyOdb(true);setTab(st.tab);ZZ.render();setTimeout(()=>ZZ.check(false),400)}).catch(e=>{console.error(e);$('#figs').innerHTML='<p class="load">Zoznam výkonov sa nepodarilo načítať. Obnovte stránku.</p>'});
