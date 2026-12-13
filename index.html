@@ -1902,21 +1902,28 @@ function opSubmit(){if(OP.rec)micStop();const t=$('#opis').value.trim();if(!t)re
 function newCase(){micAbort();$('#opis').value='';OP.sub='';opReset();OP.R=null;
  clearDay();
  $('#op-hint').textContent=MICH;if(st.tab!=='opis')setTab('opis');else opRender();kontrola();
- const c=document.querySelector('.incard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{try{$('#opis').focus({preventScroll:true})}catch(e){$('#opis').focus()}},350)}
+ const c=document.querySelector('.incard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});if(!TOUCH())setTimeout(()=>{try{$('#opis').focus({preventScroll:true})}catch(e){$('#opis').focus()}},350)}
 /* diktovanie: tlačidlo spustí rozpoznávanie reči prehliadača (Safari, Chrome, Edge); kde nie je, poradí mikrofón na klávesnici */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* dotyková obrazovka: pole sa neoznačuje programom. Android a iOS pri takom označení neotvoria klávesnicu
+   a ťuknutie do už označeného poľa ju v niektorých prehliadačoch neotvorí, takže sa nedalo písať. */
+const TOUCH=()=>!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+const UA=navigator.userAgent,ANDROID=/android/i.test(UA),SAMSUNG=/SamsungBrowser/i.test(UA);
 const MICH='Píšte, alebo ťuknite na Diktovať a hovorte. Keď skončíte, ťuknite na Navrhnúť kódy. Nepíšte meno ani rodné číslo pacienta.';
-function micKeyboard(pre){const ta=$('#opis');ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}
- const ua=navigator.userAgent,m=/iphone|ipad|ipod|android/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1)?'ťuknite na mikrofón na klávesnici (vpravo dole) a hovorte.':/mac/i.test(ua)?'stlačte dvakrát kláves Fn (alebo kláves s mikrofónom) a hovorte.':/windows/i.test(ua)?'stlačte kláves Windows + H a hovorte.':'zapnite diktovanie v systéme a hovorte.';
+function micKeyboard(pre){const ta=$('#opis'),touch=TOUCH()||/iphone|ipad|ipod|android/i.test(UA)||(/macintosh/i.test(UA)&&navigator.maxTouchPoints>1);
+ if(!touch){ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}}
+ else if(document.activeElement===ta)ta.blur();   /* ďalšie ťuknutie do poľa otvorí klávesnicu */
+ const ua=UA,m=touch?'ťuknite do poľa s opisom, potom na mikrofón na klávesnici a hovorte.':/mac/i.test(ua)?'stlačte dvakrát kláves Fn (alebo kláves s mikrofónom) a hovorte.':/windows/i.test(ua)?'stlačte kláves Windows + H a hovorte.':'zapnite diktovanie v systéme a hovorte.';
  $('#op-hint').textContent=(pre?pre+' ':'')+'Diktovať môžete aj takto: '+m+' Keď skončíte, ťuknite na Navrhnúť kódy.'}
 function micUi(on){const b=$('#op-mic');b.classList.toggle('rec',!!on);b.classList.toggle('wait',on==='wait');b.setAttribute('aria-pressed',on?'true':'false');b.lastChild.textContent=on?'Zastaviť':'Diktovať'}
 const micHint=t=>{$('#op-hint').textContent=t};
 const micDone=()=>micHint($('#opis').value.trim()?'Hotovo. Skontrolujte text a ťuknite na Navrhnúť kódy.':MICH);
 /* zruší diktovanie bez čakania na prehliadač (tlačidlo sa nikdy nezasekne) */
-function micAbort(){const r=OP.rec;OP.rec=null;clearTimeout(OP.micWd);if(r)try{r.abort()}catch(e){}micUi(false)}
+function micAbort(){const r=OP.rec;OP.rec=null;clearTimeout(OP.micWd);if(r){r._ab=1;try{r.abort()}catch(e){}}micUi(false)}
 function micStop(){const r=OP.rec;OP.rec=null;clearTimeout(OP.micWd);micUi(false);micDone();opBtn();if(r){try{r.stop()}catch(e){}setTimeout(()=>{try{r.abort()}catch(e){}},2500)}}
-/* keď sa mikrofón do 4 s nespustí, diktovanie sa zruší a aplikácia poradí mikrofón na klávesnici */
-const micWatch=()=>{clearTimeout(OP.micWd);OP.micWd=setTimeout(()=>{if(OP.rec&&!OP.recOn){micAbort();micKeyboard('Mikrofón sa v tomto prehliadači nespustil.')}},4000)};
+/* keď sa mikrofón nespustí (4 s, na Androide 8 s, kde prvé spustenie služby rozpoznávania reči trvá dlhšie), diktovanie sa zruší
+   a aplikácia poradí mikrofón na klávesnici */
+const micWatch=()=>{clearTimeout(OP.micWd);OP.micWd=setTimeout(()=>{if(OP.rec&&!OP.recOn){micAbort();micKeyboard('Mikrofón sa v tomto prehliadači nespustil.')}},ANDROID?8000:4000)};
 /* v ukážke na claude.ai: diktovanie cez platformu (Chrome a aplikácia Claude na počítači) */
 let DICT=null;if(DEMO&&window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{DICT=d}).catch(()=>{});
 function dictStart(){
@@ -1936,6 +1943,8 @@ function opMic(){
  if(OP.rec){micStop();return}
  if(DICT){dictStart();return}
  if(!SR){micKeyboard('Tento prehliadač nevie diktovať tlačidlom.');return}
+ /* Samsung Internet rozpoznávanie reči ponúka, ale mikrofón sa nespustí */
+ if(SAMSUNG){micKeyboard('V prehliadači Samsung Internet diktovanie tlačidlom nefunguje (v Chrome áno).');return}
  if(navigator.onLine===false){micKeyboard('Diktovanie tlačidlom potrebuje internet.');return}
  const ta=$('#opis'),base=ta.value.replace(/\s+$/,''),sep=base&&!/[,.;:]$/.test(base)?', ':base?' ':'';let fin='',err='';
  let r;try{r=new SR()}catch(e){micKeyboard();return}
@@ -1946,7 +1955,8 @@ function opMic(){
  r.onresult=e=>{on();let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else tmp+=t}
   ta.value=(base+sep+(fin+tmp).trim()).trim();opBtn()};
  r.onerror=e=>{const c=e.error;err=c==='not-allowed'||c==='service-not-allowed'?'Mikrofón nie je povolený. Povoľte ho pre túto stránku v nastaveniach prehliadača.':c==='network'?'Diktovanie tlačidlom potrebuje internet.':c==='no-speech'?'Nezachytil sa žiadny hlas. Skúste to znova.':c==='aborted'?'':'Diktovanie sa nepodarilo.'};
- r.onend=()=>{if(OP.rec!==r){if(!OP.rec)micDone();opBtn();return}
+ /* koniec po zrušení (r._ab) neprepíše radu o mikrofóne na klávesnici */
+ r.onend=()=>{if(OP.rec!==r){if(!OP.rec&&!r._ab)micDone();opBtn();return}
   OP.rec=null;clearTimeout(OP.micWd);micUi(false);
   if(err){if(/povolený|internet|nepodarilo/.test(err))micKeyboard(err);else micHint(err)}else micDone();opBtn()};
  OP.rec=r;OP.recOn=false;micUi('wait');micHint('Zapínam mikrofón…');
@@ -2006,7 +2016,7 @@ function showGate(){
 }
 $('#g-odb').addEventListener('change',e=>{const v=e.target.value;$('#g-ok').disabled=!v;$('#g-zar').disabled=!v;if(v){st.odb=v;$('#g-zar').value=defZar()}});
 $('#g-ok').addEventListener('click',()=>{const v=$('#g-odb').value;if(!v)return;st.odb=v;$('#odb').value=v;SIX=null;applyOdb(true);st.zar=$('#g-zar').value||st.zar;PREF.set({odb:st.odb,zar:st.zar});
- $('#gate').hidden=true;document.body.classList.remove('gated');setTab('opis');ZZ.render();$('#opis').focus()});
+ $('#gate').hidden=true;document.body.classList.remove('gated');setTab('opis');ZZ.render();if(!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))$('#opis').focus()});
 if(NEEDGATE)showGate();
 if(DEMO&&window.claude&&window.claude.use)window.claude.use('downloads').then(d=>initDl(d)).catch(()=>initDl());else initDl();
 ZZ.render();ZZ.sw();
